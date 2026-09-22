@@ -1,58 +1,53 @@
-# 🌿 Greenhouse Monitor — პროექტის დოკუმენტაცია
+# 🌿 Greenhouse Monitor
 
-**Greenhouse Monitor** არის სათბურის მონიტორინგის თანამედროვე სისტემა. **ESP32** მიკროკონტროლერი სენსორებიდან აგროვებს მონაცემებს და **WiFi** ან **USB** კავშირით გადასცემს **C# WPF** დესქტოპ აპლიკაციას. აპლიკაციას აქვს რამდენიმე მოწყობილობის ერთდროულად მართვის მხარდაჭერა.
-
----
-
-## 🛠️ ჰარდვეარი და სენსორები
-
-სისტემა მუშაობს **ESP32** მიკროკონტროლერზე, რომელზეც მიერთებულია სამი ძირითადი სენსორი:
-
-* **DHT11** (`GPIO4` პინზე) — ზომავს გარემო ტემპერატურასა და ტენიანობას.
-* **Soil Sensor** (`GPIO32` პინზე) — ზომავს ნიადაგის ტენიანობას.
-* **LDR GL5528** (`GPIO34` პინზე) — განსაზღვრავს სინათლის ინტენსივობას.
+[English](#english) | [ქართული](#ქართული)
 
 ---
 
-## 💻 პროგრამული ნაწილი
+<a name="english"></a>
+## 🇬🇧 English
 
-### 🤖 ESP32 (Firmware)
-* კოდი დაწერილია **Arduino C++**-ში.
-* პირველი ჩართვისთვის გამოიყენება **WiFiManager** პორტალი.
-* მოწყობილობაზე გაშვებულია **HTTP სერვერი (პორტი 80)**, რომელიც მონაცემებს გასცემს `/data` ენდპოინტზე.
-* USB კავშირის დროს მონაცემები ყოველ 2 წამში იგზავნება სერიალ პორტში **115200 baud** სიჩქარით.
+### Description
+**Greenhouse Monitor** is a smart greenhouse monitoring system. An **ESP32** microcontroller collects environmental data from various sensors and transmits it to a **C# WPF** desktop application via **WiFi** or **USB**. The desktop app supports monitoring and managing multiple devices simultaneously.
 
-### 🖥️ C# WPF Desktop App
-* აწყობილია **.NET** პლატფორმაზე.
-* **ინტერფეისი:**
-  * `MainWindow` და `SignUp` — პასუხისმგებელია ავტორიზაცია-რეგისტრაციაზე.
-  * `Dashboard` და `HomePage` — მართავს ნავიგაციას და მოწყობილობების სიას.
-  * `DeviceCard` — გამოიყენება თითოეული სათბურის ვიზუალიზაციისთვის.
-* **მოდელები:** ლოგიკა გაწერილია `Device.cs` ფაილში.
+### 🛠️ Hardware & Sensors
+The system runs on an **ESP32** microcontroller connected to three main sensors:
+* **DHT11** (on `GPIO4`) — Measures ambient temperature and humidity.
+* **Soil Sensor** (on `GPIO32`) — Measures soil moisture.
+* **LDR GL5528** (on `GPIO34`) — Measures light intensity.
 
----
+### 💻 Software Architecture
 
-## 🔌 მოწყობილობების მართვა
+#### 🤖 ESP32 (Firmware)
+* Written in **Arduino C++**.
+* Uses **WiFiManager** for initial network configuration.
+* Runs an **HTTP server (Port 80)** serving telemetry data at the `/data` endpoint.
+* Sends sensor data over Serial USB every 2 seconds at **115200 baud rate**.
 
-C# აპლიკაცია **ყოველ 2 წამში ერთხელ**, დამოუკიდებლად ითხოვს მონაცემებს ყველა დამატებული ESP32-დან. მომხმარებელს შეუძლია დაარქვას მოწყობილობას სასურველი სახელი და აირჩიოს კავშირის სამი ტიპიდან ერთ-ერთი:
+#### 🖥️ C# WPF Desktop App
+* Built on the **.NET** framework.
+* **UI Structure:**
+  * `MainWindow` & `SignUp` — Authentication and user registration.
+  * `Dashboard` & `HomePage` — Navigation and device list management.
+  * `DeviceCard` — Visual representation for each connected greenhouse.
+* **Models:** Data logic is handled inside `Device.cs`.
 
-1. **WiFi რეჟიმი** — იყენებს მოწყობილობის IP მისამართს.
-2. **USB რეჟიმი** — მუშაობს COM პორტის საშუალებით (მაგ. `COM3`).
-3. **Simulation რეჟიმი** — ვირტუალური ტესტირებისთვის, რომელიც აგენერირებს შემთხვევით მონაცემებს.
+### 🔌 Device Management
+The C# application polls data every **2 seconds** from all connected ESP32 devices. Users can name devices and choose between three connection modes:
+1. **WiFi Mode:** Connects using the device's IP address.
+2. **USB Mode:** Connects via COM port (e.g., `COM3`).
+3. **Simulation Mode:** Generates random test data for offline testing.
 
----
+### 📊 Plant Status & Thresholds
+The system automatically determines plant health based on received metrics:
 
-## 📊 მცენარის სტატუსი და მონაცემები
-
-მიღებული მაჩვენებლების მიხედვით, სისტემა ავტომატურად განსაზღვრავს სტატუსს:
-
-| სტატუსი | პირობა |
+| Status | Conditions |
 | :--- | :--- |
-| **❌ BAD** | ნიადაგის ტენიანობა < 1000, ტემპერატურა > 38°C ან < 10°C, ჰაერის ტენიანობა < 20%, ან განათება < 500. |
-| **⚠️ NORMAL** | ნიადაგი < 2000, ტემპერატურა > 30°C, ტენიანობა < 40%, ან განათება < 1500. |
-| **✅ GOOD** | ყველა პარამეტრი ნორმის ფარგლებშია. |
+| **❌ BAD** | Soil < 1000, Temp > 38°C or < 10°C, Air Humidity < 20%, or Light < 500. |
+| **⚠️ NORMAL** | Soil < 2000, Temp > 30°C, Air Humidity < 40%, or Light < 1500. |
+| **✅ GOOD** | All parameters are within optimal range. |
 
-### 📄 JSON პასუხის მაგალითი (ESP32-დან):
+#### 📄 Sample ESP32 JSON Response:
 ```json
 {
   "temperature": 25.2,
