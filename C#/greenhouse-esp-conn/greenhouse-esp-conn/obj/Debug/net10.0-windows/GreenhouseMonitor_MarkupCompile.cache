@@ -1,20 +1,20 @@
 ﻿GreenhouseMonitor
-
+1.0.0.0
 
 winexe
 C#
 .cs
-C:\greenhouse-esp-conn\obj\Debug\net10.0-windows\
+C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\
 GreenhouseMonitor
 none
 false
-TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
-C:\greenhouse-esp-conn\App.xaml
-51906055756
+TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
+C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\App.xaml
+6-1954115765
 
-81269666901
-217-1445573661
-Dashboard.xaml;HomePage.xaml;MainWindow.xaml;ProfilePage.xaml;SignUp.xaml;
+112082978759
+217346622713
+Dashboard.xaml;HomePage.xaml;MainWindow.xaml;ProfilePage.xaml;SettingsPage.xaml;SignUp.xaml;
 
 False
 

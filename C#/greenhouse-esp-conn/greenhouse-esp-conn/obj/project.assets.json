@@ -2314,24 +2314,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\LOQ\\.nuget\\packages\\": {},
-    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+    "C:\\Users\\texe0\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\greenhouse-esp-conn\\GreenhouseMonitor.csproj",
+      "projectUniqueName": "C:\\Users\\texe0\\Desktop\\GreenhouseMonitor\\C#\\greenhouse-esp-conn\\greenhouse-esp-conn\\GreenhouseMonitor.csproj",
       "projectName": "GreenhouseMonitor",
-      "projectPath": "C:\\greenhouse-esp-conn\\GreenhouseMonitor.csproj",
-      "packagesPath": "C:\\Users\\LOQ\\.nuget\\packages\\",
-      "outputPath": "C:\\greenhouse-esp-conn\\obj\\",
+      "projectPath": "C:\\Users\\texe0\\Desktop\\GreenhouseMonitor\\C#\\greenhouse-esp-conn\\greenhouse-esp-conn\\GreenhouseMonitor.csproj",
+      "packagesPath": "C:\\Users\\texe0\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\texe0\\Desktop\\GreenhouseMonitor\\C#\\greenhouse-esp-conn\\greenhouse-esp-conn\\obj\\",
       "projectStyle": "PackageReference",
-      "fallbackFolders": [
-        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-      ],
       "configFilePaths": [
-        "C:\\Users\\LOQ\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Users\\texe0\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
@@ -2358,7 +2353,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.300"
+      "SdkAnalysisLevel": "10.0.400"
     },
     "frameworks": {
       "net10.0-windows": {
@@ -2393,7 +2388,7 @@
             "privateAssets": "none"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.300/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",
