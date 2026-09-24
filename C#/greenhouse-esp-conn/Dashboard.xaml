@@ -155,10 +155,10 @@
         <!-- ========================= -->
 
         <Popup x:Name="ProfilePopup"
-               Placement="Relative"
-               PlacementTarget="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
-               HorizontalOffset="935"
-               VerticalOffset="70"
+			   PlacementTarget="{Binding ElementName=ProfileButton}"
+               Placement="Bottom"
+               HorizontalOffset="-120" 
+               VerticalOffset="5"
                AllowsTransparency="True"
                StaysOpen="False"
                PopupAnimation="Fade">
