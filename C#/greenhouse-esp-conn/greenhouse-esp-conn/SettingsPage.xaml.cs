@@ -3,64 +3,80 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 
 namespace GreenhouseMonitor
 {
     public partial class SettingsPage : Page
     {
-        private const string SettingsFile = "settings.json";
+        private readonly string settingsFile;
 
+        private class AppSettings
+        {
+            public string Theme { get; set; } = "Light";
+            public int UpdateInterval { get; set; } = 2000;
+            public string ConnectionMode { get; set; } = "Simulation";
+            public string IPAddress { get; set; } = "192.168.1.100";
+            public string COMPort { get; set; } = "COM3";
+        }
 
-    public SettingsPage()
+        public SettingsPage()
         {
             InitializeComponent();
+
+            settingsFile = Path.Combine(
+                AppDomain.CurrentDomain.BaseDirectory,
+                "settings.json");
 
             LoadSettings();
         }
 
-
-        // =========================
-        // LOAD SETTINGS
-        // =========================
         private void LoadSettings()
         {
             try
             {
-                if (File.Exists(SettingsFile))
+                if (!File.Exists(settingsFile))
                 {
-                    string json = File.ReadAllText(SettingsFile);
-
-                    AppSettings settings =
-                        JsonSerializer.Deserialize<AppSettings>(json);
-
-                    if (settings != null)
-                    {
-                        ThemeComboBox.SelectedIndex =
-                            settings.Theme == "Dark" ? 1 : 0;
-
-                        IntervalComboBox.SelectedIndex =
-                            GetIntervalIndex(settings.UpdateInterval);
-
-                        ConnectionModeComboBox.SelectedIndex =
-                            GetConnectionIndex(settings.ConnectionMode);
-
-                        IPAddressTextBox.Text =
-                            settings.IPAddress;
-
-                        COMPortTextBox.Text =
-                            settings.COMPort;
-
-                        return;
-                    }
+                    SetDefaultSettings();
+                    return;
                 }
 
-                // Default settings
-                ThemeComboBox.SelectedIndex = 0;
-                IntervalComboBox.SelectedIndex = 1;
-                ConnectionModeComboBox.SelectedIndex = 0;
-                IPAddressTextBox.Text = "192.168.1.100";
-                COMPortTextBox.Text = "COM3";
+                string json =
+                    File.ReadAllText(settingsFile);
+
+                AppSettings? settings =
+                    JsonSerializer.Deserialize<AppSettings>(json);
+
+                if (settings == null)
+                {
+                    SetDefaultSettings();
+                    return;
+                }
+
+                ThemeComboBox.SelectedIndex =
+                    settings.Theme.Equals(
+                        "Dark",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? 1
+                        : 0;
+
+                SetIntervalSelection(settings.UpdateInterval);
+
+                ConnectionModeComboBox.SelectedIndex =
+                    settings.ConnectionMode switch
+                    {
+                        "WiFi" => 1,
+                        "USB" => 2,
+                        _ => 0
+                    };
+
+                IpAddressTextBox.Text =
+                    settings.IPAddress;
+
+                ComPortTextBox.Text =
+                    settings.COMPort;
+
+                // Apply the saved theme immediately
+                ThemeManager.ApplyTheme(settings.Theme);
             }
             catch
             {
@@ -68,10 +84,43 @@ namespace GreenhouseMonitor
             }
         }
 
+        private void SetDefaultSettings()
+        {
+            ThemeComboBox.SelectedIndex = 0;
+            IntervalComboBox.SelectedIndex = 1;
+            ConnectionModeComboBox.SelectedIndex = 0;
 
-        // =========================
-        // SAVE SETTINGS
-        // =========================
+            IpAddressTextBox.Text =
+                "192.168.1.100";
+
+            ComPortTextBox.Text =
+                "COM3";
+
+            ThemeManager.ApplyTheme("Light");
+        }
+
+        private void SetIntervalSelection(int interval)
+        {
+            switch (interval)
+            {
+                case 1000:
+                    IntervalComboBox.SelectedIndex = 0;
+                    break;
+
+                case 5000:
+                    IntervalComboBox.SelectedIndex = 2;
+                    break;
+
+                case 10000:
+                    IntervalComboBox.SelectedIndex = 3;
+                    break;
+
+                default:
+                    IntervalComboBox.SelectedIndex = 1;
+                    break;
+            }
+        }
+
         private void SaveSettings_Click(
             object sender,
             RoutedEventArgs e)
@@ -79,38 +128,39 @@ namespace GreenhouseMonitor
             try
             {
                 string theme =
-                    ((ComboBoxItem)ThemeComboBox.SelectedItem)?.Content?.ToString()
-                    ?? "Light";
+                    ThemeComboBox.SelectedIndex == 1
+                        ? "Dark"
+                        : "Light";
 
-                int updateInterval = 2000;
+                int interval = 2000;
 
-                if (IntervalComboBox.SelectedItem is ComboBoxItem intervalItem)
-                {
+                if (IntervalComboBox.SelectedItem
+                    is ComboBoxItem intervalItem &&
                     int.TryParse(
                         intervalItem.Tag?.ToString(),
-                        out updateInterval);
+                        out int parsedInterval))
+                {
+                    interval = parsedInterval;
                 }
 
-                string connectionMode =
-                    ((ComboBoxItem)ConnectionModeComboBox.SelectedItem)?.Content?.ToString()
-                    ?? "Simulation";
+                string connectionMode = "Simulation";
 
-                string ipAddress =
-                    IPAddressTextBox.Text.Trim();
-
-                string comPort =
-                    COMPortTextBox.Text.Trim();
-
+                if (ConnectionModeComboBox.SelectedItem
+                    is ComboBoxItem connectionItem)
+                {
+                    connectionMode =
+                        connectionItem.Content?.ToString()
+                        ?? "Simulation";
+                }
 
                 AppSettings settings = new AppSettings
                 {
                     Theme = theme,
-                    UpdateInterval = updateInterval,
+                    UpdateInterval = interval,
                     ConnectionMode = connectionMode,
-                    IPAddress = ipAddress,
-                    COMPort = comPort
+                    IPAddress = IpAddressTextBox.Text.Trim(),
+                    COMPort = ComPortTextBox.Text.Trim()
                 };
-
 
                 string json =
                     JsonSerializer.Serialize(
@@ -120,189 +170,71 @@ namespace GreenhouseMonitor
                             WriteIndented = true
                         });
 
-
                 File.WriteAllText(
-                    SettingsFile,
+                    settingsFile,
                     json);
 
-
-                ApplyTheme(theme);
-
+                // Apply theme immediately
+                ThemeManager.ApplyTheme(theme);
 
                 StatusMessage.Text =
-                    "✓ Settings saved successfully.";
+                    "Settings saved successfully.";
 
-                StatusMessage.Foreground =
-                    new SolidColorBrush(
-                        Color.FromRgb(46, 125, 50));
+                StatusMessage.Visibility =
+                    Visibility.Visible;
             }
             catch (Exception ex)
             {
                 StatusMessage.Text =
-                    $"Could not save settings: {ex.Message}";
+                    "Error saving settings: " + ex.Message;
 
-                StatusMessage.Foreground =
-                    new SolidColorBrush(
-                        Color.FromRgb(211, 47, 47));
+                StatusMessage.Visibility =
+                    Visibility.Visible;
             }
         }
 
-
-        // =========================
-        // RESET SETTINGS
-        // =========================
         private void ResetSettings_Click(
             object sender,
             RoutedEventArgs e)
         {
-            MessageBoxResult result =
-                MessageBox.Show(
-                    "Reset all settings to their default values?",
-                    "Reset Settings",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question);
-
-
-            if (result != MessageBoxResult.Yes)
-                return;
-
-
             try
             {
-                if (File.Exists(SettingsFile))
-                {
-                    File.Delete(SettingsFile);
-                }
+                if (File.Exists(settingsFile))
+                    File.Delete(settingsFile);
 
                 SetDefaultSettings();
 
-                ApplyTheme("Light");
-
                 StatusMessage.Text =
-                    "✓ Settings reset to defaults.";
+                    "Settings reset to default.";
 
-                StatusMessage.Foreground =
-                    new SolidColorBrush(
-                        Color.FromRgb(46, 125, 50));
+                StatusMessage.Visibility =
+                    Visibility.Visible;
             }
             catch (Exception ex)
             {
                 StatusMessage.Text =
-                    $"Could not reset settings: {ex.Message}";
+                    "Error resetting settings: " + ex.Message;
 
-                StatusMessage.Foreground =
-                    new SolidColorBrush(
-                        Color.FromRgb(211, 47, 47));
+                StatusMessage.Visibility =
+                    Visibility.Visible;
             }
         }
 
-
-        // =========================
-        // DEFAULT SETTINGS
-        // =========================
-        private void SetDefaultSettings()
+        private void ThemeComboBox_SelectionChanged(
+            object sender,
+            SelectionChangedEventArgs e)
         {
-            ThemeComboBox.SelectedIndex = 0;
+            if (!IsLoaded)
+                return;
 
-            IntervalComboBox.SelectedIndex = 1;
+            string theme =
+                ThemeComboBox.SelectedIndex == 1
+                    ? "Dark"
+                    : "Light";
 
-            ConnectionModeComboBox.SelectedIndex = 0;
-
-            IPAddressTextBox.Text =
-                "192.168.1.100";
-
-            COMPortTextBox.Text =
-                "COM3";
-        }
-
-
-        // =========================
-        // INTERVAL INDEX
-        // =========================
-        private int GetIntervalIndex(int interval)
-        {
-            switch (interval)
-            {
-                case 1000:
-                    return 0;
-
-                case 2000:
-                    return 1;
-
-                case 5000:
-                    return 2;
-
-                case 10000:
-                    return 3;
-
-                default:
-                    return 1;
-            }
-        }
-
-
-        // =========================
-        // CONNECTION INDEX
-        // =========================
-        private int GetConnectionIndex(string connection)
-        {
-            switch (connection)
-            {
-                case "WiFi":
-                    return 1;
-
-                case "USB":
-                    return 2;
-
-                default:
-                    return 0;
-            }
-        }
-
-
-        // =========================
-        // THEME
-        // =========================
-        private void ApplyTheme(string theme)
-        {
-            if (theme == "Dark")
-            {
-                Application.Current.Resources["AppBackground"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(30, 30, 30));
-
-                Application.Current.Resources["AppForeground"] =
-                    new SolidColorBrush(
-                        Colors.White);
-            }
-            else
-            {
-                Application.Current.Resources["AppBackground"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(241, 248, 233));
-
-                Application.Current.Resources["AppForeground"] =
-                    new SolidColorBrush(
-                        Colors.Black);
-            }
-        }
-
-
-        // =========================
-        // SETTINGS MODEL
-        // =========================
-        public class AppSettings
-        {
-            public string Theme { get; set; } = "Light";
-
-            public int UpdateInterval { get; set; } = 2000;
-
-            public string ConnectionMode { get; set; } = "Simulation";
-
-            public string IPAddress { get; set; } = "192.168.1.100";
-
-            public string COMPort { get; set; } = "COM3";
+            // Preview the theme immediately.
+            // Saving will make it persistent.
+            ThemeManager.ApplyTheme(theme);
         }
     }
-
 }

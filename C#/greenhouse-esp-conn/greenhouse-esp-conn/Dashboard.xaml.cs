@@ -1,34 +1,36 @@
 using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
+using System.Windows.Input;
+using System.Windows.Media.Imaging;
 
 namespace GreenhouseMonitor
 {
     public partial class Dashboard : Window
     {
-        private string currentUsername;
+        private readonly string currentUsername;
 
-
-    public Dashboard(string username)
+        public Dashboard(string username)
         {
             InitializeComponent();
 
             currentUsername = username;
 
             ProfileUsername.Text = currentUsername;
-
             NavUsernameText.Text = currentUsername;
 
+            // Apply saved theme
+            ThemeManager.ApplySavedTheme();
 
-            // Open Home page first.
+            // Open Home page first
             MainFrame.Navigate(new HomePage());
 
-
-            // Window fade-in animation.
-            this.Opacity = 0;
+            // Window fade-in animation
+            Opacity = 0;
 
             DoubleAnimation fade =
                 new DoubleAnimation(
@@ -36,64 +38,81 @@ namespace GreenhouseMonitor
                     1,
                     TimeSpan.FromSeconds(0.5));
 
-            this.BeginAnimation(
+            BeginAnimation(
                 Window.OpacityProperty,
                 fade);
 
+            // Load saved profile picture
+            LoadProfilePicture();
+        }
 
-            // Load saved profile picture.
+
+        // =========================
+        // PROFILE PICTURE
+        // =========================
+
+        private void LoadProfilePicture()
+        {
             string photoPathFile =
                 $"{currentUsername}_photo.txt";
 
+            if (!File.Exists(photoPathFile))
+                return;
 
-            if (System.IO.File.Exists(photoPathFile))
+            try
             {
                 string path =
-                    System.IO.File.ReadAllText(photoPathFile);
+                    File.ReadAllText(photoPathFile).Trim();
 
-
-                var btn = ProfileButton;
-
-
-                var ellipse =
-                    (Ellipse)btn.Template.FindName(
-                        "ProfileImage",
-                        btn);
-
-
-                var brush =
-                    (ImageBrush)btn.Template.FindName(
-                        "TopProfileBrush",
-                        btn);
-
-
-                var icon =
-                    (TextBlock)btn.Template.FindName(
-                        "DefaultIcon",
-                        btn);
-
-
-                if (ellipse != null &&
-                    brush != null &&
-                    icon != null)
+                if (string.IsNullOrWhiteSpace(path) ||
+                    !File.Exists(path))
                 {
-                    try
-                    {
-                        brush.ImageSource =
-                            new System.Windows.Media.Imaging.BitmapImage(
-                                new Uri(path));
-
-                        ellipse.Visibility =
-                            Visibility.Visible;
-
-                        icon.Visibility =
-                            Visibility.Collapsed;
-                    }
-                    catch
-                    {
-                        // Ignore invalid profile image.
-                    }
+                    return;
                 }
+
+                BitmapImage image =
+                    new BitmapImage();
+
+                image.BeginInit();
+
+                image.UriSource =
+                    new Uri(path, UriKind.Absolute);
+
+                // The picture is displayed at roughly 38x38.
+                // Decode it slightly larger so it stays sharp
+                // without unnecessarily loading a huge image.
+                image.DecodePixelWidth = 152;
+
+                image.CacheOption =
+                    BitmapCacheOption.OnLoad;
+
+
+                image.EndInit();
+
+                image.Freeze();
+
+                ImageBrush brush =
+                    new ImageBrush(image);
+
+                brush.Stretch =
+                    Stretch.UniformToFill;
+
+                brush.AlignmentX =
+                    AlignmentX.Center;
+
+                brush.AlignmentY =
+                    AlignmentY.Center;
+
+                brush.Freeze();
+
+                ProfileImage.Fill = brush;
+
+                DefaultIcon.Visibility =
+                    Visibility.Collapsed;
+            }
+            catch
+            {
+                // Ignore invalid profile picture.
             }
         }
 
@@ -101,21 +120,79 @@ namespace GreenhouseMonitor
         // =========================
         // HOME
         // =========================
+
         private void Home_Click(
             object sender,
             RoutedEventArgs e)
         {
+            ProfilePopup.IsOpen = false;
+
             MainFrame.Navigate(
                 new HomePage());
         }
 
 
         // =========================
+        // MEASUREMENTS
+        // =========================
+
+        private void Measurements_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            ProfilePopup.IsOpen = false;
+
+            MainFrame.Navigate(
+                new MeasurementsPage());
+        }
+
+
+        // =========================
+        // PROFILE BUTTON
+        // =========================
+
+        private void ProfileButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            ProfilePopup.IsOpen = true;
+
+            DoubleAnimation fade =
+                new DoubleAnimation(
+                    0,
+                    1,
+                    TimeSpan.FromMilliseconds(200));
+
+            PopupBorder.BeginAnimation(
+                UIElement.OpacityProperty,
+                fade);
+
+            TranslateTransform transform =
+                PopupBorder.RenderTransform
+                as TranslateTransform;
+
+            if (transform != null)
+            {
+                DoubleAnimation slide =
+                    new DoubleAnimation(
+                        -10,
+                        0,
+                        TimeSpan.FromMilliseconds(200));
+
+                transform.BeginAnimation(
+                    TranslateTransform.YProperty,
+                    slide);
+            }
+        }
+
+
+        // =========================
         // PROFILE
         // =========================
+
         private void Profile_Open_Click(
             object sender,
-            System.Windows.Input.MouseButtonEventArgs e)
+            RoutedEventArgs e)
         {
             ProfilePopup.IsOpen = false;
 
@@ -127,9 +204,10 @@ namespace GreenhouseMonitor
         // =========================
         // SETTINGS
         // =========================
+
         private void Settings_Open_Click(
             object sender,
-            System.Windows.Input.MouseButtonEventArgs e)
+            RoutedEventArgs e)
         {
             ProfilePopup.IsOpen = false;
 
@@ -141,92 +219,34 @@ namespace GreenhouseMonitor
         // =========================
         // LOGOUT
         // =========================
+
         private void Logout_Click(
             object sender,
-            System.Windows.Input.MouseButtonEventArgs e)
+            RoutedEventArgs e)
         {
-            if (System.IO.File.Exists(
-                "staySignedIn.txt"))
-            {
-                System.IO.File.Delete(
-                    "staySignedIn.txt");
-            }
+            ProfilePopup.IsOpen = false;
 
+            if (File.Exists("staySignedIn.txt"))
+            {
+                File.Delete("staySignedIn.txt");
+            }
 
             MainWindow login =
                 new MainWindow();
 
             login.Show();
 
-            this.Close();
-        }
-
-
-        // =========================
-        // PROFILE HOVER
-        // =========================
-        private void ProfileArea_MouseEnter(
-            object sender,
-            System.Windows.Input.MouseEventArgs e)
-        {
-            // Hover handled by XAML.
-        }
-
-
-        private void ProfileArea_MouseLeave(
-            object sender,
-            System.Windows.Input.MouseEventArgs e)
-        {
-            // Hover handled by XAML.
-        }
-
-
-        // =========================
-        // PROFILE BUTTON
-        // =========================
-        private void ProfileButton_Click(
-            object sender,
-            RoutedEventArgs e)
-        {
-            ProfilePopup.IsOpen = true;
-
-
-            DoubleAnimation fade =
-                new DoubleAnimation(
-                    0,
-                    1,
-                    TimeSpan.FromMilliseconds(200));
-
-
-            PopupBorder.BeginAnimation(
-                UIElement.OpacityProperty,
-                fade);
-
-
-            TranslateTransform transform =
-                (TranslateTransform)
-                PopupBorder.RenderTransform;
-
-
-            DoubleAnimation slide =
-                new DoubleAnimation(
-                    -10,
-                    0,
-                    TimeSpan.FromMilliseconds(200));
-
-
-            transform.BeginAnimation(
-                TranslateTransform.YProperty,
-                slide);
+            Close();
         }
 
 
         // =========================
         // POPUP HOVER
         // =========================
+
         private void PopupItem_MouseEnter(
             object sender,
-            System.Windows.Input.MouseEventArgs e)
+            MouseEventArgs e)
         {
             if (sender is Border border)
             {
@@ -242,7 +262,7 @@ namespace GreenhouseMonitor
 
         private void PopupItem_MouseLeave(
             object sender,
-            System.Windows.Input.MouseEventArgs e)
+            MouseEventArgs e)
         {
             if (sender is Border border)
             {
@@ -255,9 +275,10 @@ namespace GreenhouseMonitor
         // =========================
         // LOGOUT HOVER
         // =========================
+
         private void LogoutItem_MouseEnter(
             object sender,
-            System.Windows.Input.MouseEventArgs e)
+            MouseEventArgs e)
         {
             if (sender is Border border)
             {
@@ -273,7 +294,7 @@ namespace GreenhouseMonitor
 
         private void LogoutItem_MouseLeave(
             object sender,
-            System.Windows.Input.MouseEventArgs e)
+            MouseEventArgs e)
         {
             if (sender is Border border)
             {
@@ -282,6 +303,4 @@ namespace GreenhouseMonitor
             }
         }
     }
-
-
 }

@@ -1,5 +1,5 @@
 ﻿GreenhouseMonitor
-1.0.0.0
+
 
 winexe
 C#
@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\App.xaml
-6-1954115765
+7150706052
 
-112082978759
+111724102288
 217346622713
-Dashboard.xaml;HomePage.xaml;MainWindow.xaml;ProfilePage.xaml;SettingsPage.xaml;SignUp.xaml;
+Dashboard.xaml;HomePage.xaml;MainWindow.xaml;MeasurementsPage.xaml;ProfilePage.xaml;SettingsPage.xaml;SignUp.xaml;
 
 False
 

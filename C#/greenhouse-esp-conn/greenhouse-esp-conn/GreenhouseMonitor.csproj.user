@@ -8,6 +8,9 @@
     <Compile Update="HomePage.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="MeasurementsPage.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="ProfilePage.xaml.cs">
       <SubType>Code</SubType>
     </Compile>

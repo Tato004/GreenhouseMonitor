@@ -157,12 +157,17 @@ C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-c
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\Dashboard.baml
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\HomePage.baml
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\MainWindow.baml
+C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\MeasurementsPage.baml
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\ProfilePage.baml
+C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\SettingsPage.baml
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\SignUp.baml
+C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\App.baml
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\Dashboard.g.cs
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\HomePage.g.cs
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\MainWindow.g.cs
+C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\MeasurementsPage.g.cs
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\ProfilePage.g.cs
+C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\SettingsPage.g.cs
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\SignUp.g.cs
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\App.g.cs
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\GreenhouseMonitor_MarkupCompile.cache
@@ -178,5 +183,3 @@ C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-c
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\GreenhouseMonitor.pdb
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\GreenhouseMonitor.genruntimeconfig.cache
 C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\ref\GreenhouseMonitor.dll
-C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\SettingsPage.baml
-C:\Users\texe0\Desktop\GreenhouseMonitor\C#\greenhouse-esp-conn\greenhouse-esp-conn\obj\Debug\net10.0-windows\SettingsPage.g.cs

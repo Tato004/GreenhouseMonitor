@@ -100,7 +100,7 @@ namespace GreenhouseMonitor {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/GreenhouseMonitor;V1.0.0.0;component/profilepage.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/GreenhouseMonitor;component/profilepage.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\ProfilePage.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);
