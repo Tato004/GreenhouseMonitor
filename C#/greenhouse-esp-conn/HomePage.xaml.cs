@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace GreenhouseMonitor
 {
@@ -36,7 +37,9 @@ namespace GreenhouseMonitor
             Loaded += HomePage_Loaded;
         }
 
-        private void HomePage_Loaded(object sender, RoutedEventArgs e)
+        private void HomePage_Loaded(
+            object sender,
+            RoutedEventArgs e)
         {
             DisplayVegetables();
         }
@@ -53,7 +56,7 @@ namespace GreenhouseMonitor
             VegetablePanel.Children.Clear();
 
             string searchText =
-                SearchTextBox?.Text?.Trim().ToLower() ?? "";
+                SearchTextBox?.Text?.Trim().ToLowerInvariant() ?? "";
 
             string selectedCategory = "All vegetables";
 
@@ -68,9 +71,9 @@ namespace GreenhouseMonitor
             if (!string.IsNullOrWhiteSpace(searchText))
             {
                 filtered = filtered.Where(v =>
-                    v.Name.ToLower().Contains(searchText) ||
-                    v.Category.ToLower().Contains(searchText) ||
-                    v.Description.ToLower().Contains(searchText));
+                    v.Name.ToLowerInvariant().Contains(searchText) ||
+                    v.Category.ToLowerInvariant().Contains(searchText) ||
+                    v.Description.ToLowerInvariant().Contains(searchText));
             }
 
             if (selectedCategory != "All vegetables")
@@ -81,7 +84,8 @@ namespace GreenhouseMonitor
 
             List<Vegetable> results = filtered.ToList();
 
-            ResultsText.Text = $"{results.Count} vegetables";
+            ResultsText.Text =
+                $"{results.Count} vegetables";
 
             foreach (Vegetable vegetable in results)
             {
@@ -90,14 +94,12 @@ namespace GreenhouseMonitor
             }
         }
 
-
         private void SearchTextBox_TextChanged(
             object sender,
             TextChangedEventArgs e)
         {
             DisplayVegetables();
         }
-
 
         private void CategoryComboBox_SelectionChanged(
             object sender,
@@ -106,6 +108,34 @@ namespace GreenhouseMonitor
             DisplayVegetables();
         }
 
+        // =========================================================
+        // IMAGE
+        // =========================================================
+
+        private ImageSource? GetVegetableImage(
+            Vegetable vegetable)
+        {
+            try
+            {
+                string fileName =
+                    vegetable.Name.ToLowerInvariant() + ".jpg";
+
+                string resourcePath =
+                    $"/GreenhouseMonitor;component/Images/Vegetables/{fileName}";
+
+                BitmapImage image =
+                    new BitmapImage(
+                        new Uri(
+                            resourcePath,
+                            UriKind.RelativeOrAbsolute));
+
+                return image;
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
         // =========================================================
         // VEGETABLE CARD
@@ -131,7 +161,6 @@ namespace GreenhouseMonitor
                     Cursors.Hand
             };
 
-
             Grid cardGrid = new Grid();
 
             cardGrid.RowDefinitions.Add(
@@ -150,9 +179,8 @@ namespace GreenhouseMonitor
                             GridUnitType.Star)
                 });
 
-
             // -----------------------------------------------------
-            // VISUAL AREA
+            // PHOTO AREA
             // -----------------------------------------------------
 
             Border visualArea = new Border
@@ -166,22 +194,48 @@ namespace GreenhouseMonitor
                         15,
                         15,
                         0,
-                        0)
+                        0),
+
+                ClipToBounds = true
             };
 
+            ImageSource? source =
+                GetVegetableImage(vegetable);
 
-            TextBlock emoji = new TextBlock
+            if (source != null)
             {
-                Text = vegetable.Emoji,
-                FontSize = 65,
-                HorizontalAlignment =
-                    HorizontalAlignment.Center,
-                VerticalAlignment =
-                    VerticalAlignment.Center
-            };
+                Image vegetableImage =
+                    new Image
+                    {
+                        Source = source,
+                        Stretch =
+                            Stretch.UniformToFill,
+                        HorizontalAlignment =
+                            HorizontalAlignment.Stretch,
+                        VerticalAlignment =
+                            VerticalAlignment.Stretch
+                    };
 
+                visualArea.Child =
+                    vegetableImage;
+            }
+            else
+            {
+                TextBlock emoji =
+                    new TextBlock
+                    {
+                        Text =
+                            vegetable.Emoji,
+                        FontSize = 65,
+                        HorizontalAlignment =
+                            HorizontalAlignment.Center,
+                        VerticalAlignment =
+                            VerticalAlignment.Center
+                    };
 
-            visualArea.Child = emoji;
+                visualArea.Child =
+                    emoji;
+            }
 
             Grid.SetRow(
                 visualArea,
@@ -189,7 +243,6 @@ namespace GreenhouseMonitor
 
             cardGrid.Children.Add(
                 visualArea);
-
 
             // -----------------------------------------------------
             // INFORMATION
@@ -206,11 +259,11 @@ namespace GreenhouseMonitor
                             12)
                 };
 
-
             TextBlock name =
                 new TextBlock
                 {
-                    Text = vegetable.Name,
+                    Text =
+                        vegetable.Name,
                     FontSize = 18,
                     FontWeight =
                         FontWeights.Bold,
@@ -221,13 +274,14 @@ namespace GreenhouseMonitor
                         TextWrapping.Wrap
                 };
 
-            information.Children.Add(name);
-
+            information.Children.Add(
+                name);
 
             TextBlock category =
                 new TextBlock
                 {
-                    Text = vegetable.Category,
+                    Text =
+                        vegetable.Category,
                     FontSize = 12,
                     Foreground =
                         (Brush)FindResource(
@@ -240,14 +294,15 @@ namespace GreenhouseMonitor
                             8)
                 };
 
-            information.Children.Add(category);
-
+            information.Children.Add(
+                category);
 
             TextBlock hint =
                 new TextBlock
                 {
                     Text =
-                        GetShortHint(vegetable),
+                        GetShortHint(
+                            vegetable),
                     FontSize = 12,
                     Foreground =
                         (Brush)FindResource(
@@ -256,8 +311,8 @@ namespace GreenhouseMonitor
                         TextWrapping.Wrap
                 };
 
-            information.Children.Add(hint);
-
+            information.Children.Add(
+                hint);
 
             // -----------------------------------------------------
             // VIEW DETAILS
@@ -273,7 +328,6 @@ namespace GreenhouseMonitor
                             0,
                             0)
                 };
-
 
             bottomRow.ColumnDefinitions.Add(
                 new ColumnDefinition
@@ -291,11 +345,11 @@ namespace GreenhouseMonitor
                         GridLength.Auto
                 });
 
-
             TextBlock viewText =
                 new TextBlock
                 {
-                    Text = "View details",
+                    Text =
+                        "View details",
                     FontSize = 12,
                     FontWeight =
                         FontWeights.SemiBold,
@@ -312,7 +366,6 @@ namespace GreenhouseMonitor
 
             bottomRow.Children.Add(
                 viewText);
-
 
             TextBlock arrow =
                 new TextBlock
@@ -335,10 +388,8 @@ namespace GreenhouseMonitor
             bottomRow.Children.Add(
                 arrow);
 
-
             information.Children.Add(
                 bottomRow);
-
 
             Grid.SetRow(
                 information,
@@ -347,8 +398,8 @@ namespace GreenhouseMonitor
             cardGrid.Children.Add(
                 information);
 
-            card.Child = cardGrid;
-
+            card.Child =
+                cardGrid;
 
             // -----------------------------------------------------
             // CLICK
@@ -357,9 +408,9 @@ namespace GreenhouseMonitor
             card.MouseLeftButtonUp +=
                 (sender, e) =>
                 {
-                    ShowDetails(vegetable);
+                    ShowDetails(
+                        vegetable);
                 };
-
 
             // -----------------------------------------------------
             // HOVER
@@ -386,7 +437,6 @@ namespace GreenhouseMonitor
                             0.5);
                 };
 
-
             card.MouseLeave +=
                 (sender, e) =>
                 {
@@ -403,10 +453,8 @@ namespace GreenhouseMonitor
                             1);
                 };
 
-
             return card;
         }
-
 
         // =========================================================
         // SHORT CARD HINT
@@ -437,7 +485,6 @@ namespace GreenhouseMonitor
             };
         }
 
-
         // =========================================================
         // DETAILS
         // =========================================================
@@ -448,8 +495,9 @@ namespace GreenhouseMonitor
             DetailName.Text =
                 vegetable.Name;
 
-            DetailEmoji.Text =
-                vegetable.Emoji;
+            DetailImage.Source =
+                GetVegetableImage(
+                    vegetable);
 
             DetailCategory.Text =
                 vegetable.Category;
@@ -482,7 +530,6 @@ namespace GreenhouseMonitor
                 Visibility.Visible;
         }
 
-
         private void CloseDetails_Click(
             object sender,
             RoutedEventArgs e)
@@ -490,7 +537,6 @@ namespace GreenhouseMonitor
             DetailsOverlay.Visibility =
                 Visibility.Collapsed;
         }
-
 
         // =========================================================
         // VEGETABLE DATA

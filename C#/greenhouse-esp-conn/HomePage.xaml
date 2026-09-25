@@ -5,60 +5,82 @@
 
     <Grid>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer
+            VerticalScrollBarVisibility="Auto"
+            HorizontalScrollBarVisibility="Disabled">
 
-            <StackPanel Margin="35">
+            <StackPanel Margin="30">
 
                 <!-- HEADER -->
-                <StackPanel Margin="0,5,0,28">
+                <TextBlock
+                    Text="🌱 Vegetable Growing Guide"
+                    FontSize="32"
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource AppForeground}"
+                    Margin="0,0,0,8"/>
 
-                    <TextBlock Text="🌱 Vegetable Growing Guide"
-                               FontSize="32"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource AppForeground}"/>
-
-                    <TextBlock Text="Explore vegetables, growing conditions, useful tips and interesting facts."
-                               FontSize="16"
-                               Foreground="{DynamicResource SecondaryText}"
-                               Margin="0,7,0,0"/>
-
-                </StackPanel>
+                <TextBlock
+                    Text="Learn how to grow vegetables successfully in your greenhouse or garden."
+                    FontSize="15"
+                    Foreground="{DynamicResource SecondaryText}"
+                    Margin="0,0,0,25"/>
 
 
-                <!-- SEARCH / FILTER -->
-                <Grid Margin="0,0,0,25">
+                <!-- SEARCH + CATEGORY -->
+                <Grid Margin="0,0,0,20">
 
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="220"/>
+                        <ColumnDefinition Width="230"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBox x:Name="SearchTextBox"
-                             Grid.Column="0"
-                             Height="46"
-                             Padding="14,10"
-                             FontSize="15"
-                             VerticalContentAlignment="Center"
-                             TextChanged="SearchTextBox_TextChanged"
-                             ToolTip="Search vegetables..."/>
+                    <TextBox
+                        x:Name="SearchTextBox"
+                        Grid.Column="0"
+                        Height="45"
+                        Padding="14,0"
+                        VerticalContentAlignment="Center"
+                        FontSize="14"
+                        TextChanged="SearchTextBox_TextChanged"
+                        ToolTip="Search vegetables..."
+                        Background="{DynamicResource InputBackground}"
+                        Foreground="{DynamicResource AppForeground}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"/>
 
-                    <ComboBox x:Name="CategoryComboBox"
-                              Grid.Column="1"
-                              Height="46"
-                              Margin="12,0,0,0"
-                              VerticalContentAlignment="Center"
-                              SelectionChanged="CategoryComboBox_SelectionChanged">
+                    <ComboBox
+                        x:Name="CategoryComboBox"
+                        Grid.Column="1"
+                        Height="45"
+                        Margin="15,0,0,0"
+                        VerticalContentAlignment="Center"
+                        FontSize="14"
+                        SelectionChanged="CategoryComboBox_SelectionChanged"
+                        Background="{DynamicResource InputBackground}"
+                        Foreground="{DynamicResource AppForeground}"
+                        BorderBrush="{DynamicResource BorderBrush}">
 
-                        <ComboBoxItem Content="All vegetables"
-                                      IsSelected="True"/>
+                        <ComboBoxItem
+                            Content="All vegetables"
+                            IsSelected="True"/>
 
-                        <ComboBoxItem Content="Leafy vegetables"/>
-                        <ComboBoxItem Content="Root vegetables"/>
-                        <ComboBoxItem Content="Fruit vegetables"/>
-                        <ComboBoxItem Content="Alliums"/>
-                        <ComboBoxItem Content="Legumes"/>
-                        <ComboBoxItem Content="Other"/>
+                        <ComboBoxItem
+                            Content="Fruit vegetables"/>
+
+                        <ComboBoxItem
+                            Content="Leafy vegetables"/>
+
+                        <ComboBoxItem
+                            Content="Root vegetables"/>
+
+                        <ComboBoxItem
+                            Content="Alliums"/>
+
+                        <ComboBoxItem
+                            Content="Legumes"/>
+
+                        <ComboBoxItem
+                            Content="Other"/>
 
                     </ComboBox>
 
@@ -66,366 +88,370 @@
 
 
                 <!-- RESULTS -->
-                <Grid Margin="0,0,0,16">
-
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock x:Name="ResultsText"
-                               Grid.Column="0"
-                               FontSize="20"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource AppForeground}"/>
-
-                    <TextBlock Grid.Column="1"
-                               Text="Click a crop to view details"
-                               FontSize="13"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource SecondaryText}"/>
-
-                </Grid>
+                <TextBlock
+                    x:Name="ResultsText"
+                    Text="49 vegetables"
+                    FontSize="14"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource SecondaryText}"
+                    Margin="0,0,0,12"/>
 
 
                 <!-- VEGETABLE CARDS -->
-                <WrapPanel x:Name="VegetablePanel"
-                           HorizontalAlignment="Center"/>
+                <WrapPanel
+                    x:Name="VegetablePanel"
+                    HorizontalAlignment="Left"/>
 
             </StackPanel>
 
         </ScrollViewer>
 
 
-        <!-- ====================================================== -->
-        <!-- CROP DETAILS OVERLAY -->
-        <!-- ====================================================== -->
+        <!-- ===================================================== -->
+        <!-- DETAILS OVERLAY -->
+        <!-- ===================================================== -->
 
-        <Border x:Name="DetailsOverlay"
-                Visibility="Collapsed"
-                Background="#80000000">
+        <Grid
+            x:Name="DetailsOverlay"
+            Visibility="Collapsed"
+            Background="#99000000">
 
-            <Grid>
+            <Border
+                Width="850"
+                MaxHeight="700"
+                Background="{DynamicResource CardBackground}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="20"
+                Padding="30"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
 
-                <Border Width="820"
-                        MaxHeight="760"
-                        Margin="25"
-                        Background="{DynamicResource CardBackground}"
-                        BorderBrush="{DynamicResource BorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="20"
-                        Padding="28"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center">
+                <Grid>
 
-                    <Grid>
-
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-
-                        <!-- DETAILS HEADER -->
-                        <Grid Grid.Row="0"
-                              Margin="0,0,0,22">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="130"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
 
-                            <!-- CROP VISUAL -->
-                            <Border Grid.Column="0"
-                                    Width="110"
-                                    Height="110"
-                                    CornerRadius="18"
+                    <!-- HEADER -->
+                    <Grid Grid.Row="0"
+                          Margin="0,0,0,25">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+
+                        <!-- VEGETABLE IMAGE -->
+                        <Border
+                            Grid.Column="0"
+                            Width="130"
+                            Height="130"
+                            CornerRadius="18"
+                            Background="{DynamicResource InputBackground}"
+                            ClipToBounds="True">
+
+                            <Image
+                                x:Name="DetailImage"
+                                Stretch="UniformToFill"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+
+                        </Border>
+
+
+                        <!-- NAME -->
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="25,5,20,0"
+                            VerticalAlignment="Center">
+
+                            <TextBlock
+                                x:Name="DetailName"
+                                FontSize="30"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource AppForeground}"
+                                TextWrapping="Wrap"/>
+
+                            <TextBlock
+                                x:Name="DetailCategory"
+                                FontSize="14"
+                                Foreground="{DynamicResource AccentBrush}"
+                                Margin="0,7,0,0"/>
+
+                        </StackPanel>
+
+
+                        <!-- CLOSE -->
+                        <Button
+                            Grid.Column="2"
+                            Content="✕"
+                            Width="40"
+                            Height="40"
+                            FontSize="18"
+                            Click="CloseDetails_Click"
+                            Background="Transparent"
+                            Foreground="{DynamicResource AppForeground}"
+                            BorderThickness="0"
+                            Cursor="Hand"/>
+
+                    </Grid>
+
+
+                    <!-- DETAILS CONTENT -->
+                    <ScrollViewer
+                        Grid.Row="1"
+                        VerticalScrollBarVisibility="Auto">
+
+                        <StackPanel>
+
+                            <!-- DESCRIPTION -->
+                            <TextBlock
+                                x:Name="DetailDescription"
+                                FontSize="15"
+                                Foreground="{DynamicResource AppForeground}"
+                                TextWrapping="Wrap"
+                                Margin="0,0,0,25"/>
+
+
+                            <!-- TEMPERATURE / LIGHT -->
+                            <Grid Margin="0,0,0,20">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+
+                                <Border
+                                    Grid.Column="0"
                                     Background="{DynamicResource InputBackground}"
-                                    HorizontalAlignment="Left">
+                                    CornerRadius="12"
+                                    Padding="18"
+                                    Margin="0,0,8,0">
 
-                                <TextBlock x:Name="DetailEmoji"
-                                           Text="🍅"
-                                           FontSize="65"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
+                                    <StackPanel>
+
+                                        <TextBlock
+                                            Text="🌡 Temperature"
+                                            FontSize="14"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource AccentBrush}"/>
+
+                                        <TextBlock
+                                            x:Name="DetailTemperature"
+                                            FontSize="14"
+                                            Foreground="{DynamicResource AppForeground}"
+                                            TextWrapping="Wrap"
+                                            Margin="0,8,0,0"/>
+
+                                    </StackPanel>
+
+                                </Border>
+
+
+                                <Border
+                                    Grid.Column="1"
+                                    Background="{DynamicResource InputBackground}"
+                                    CornerRadius="12"
+                                    Padding="18"
+                                    Margin="8,0,0,0">
+
+                                    <StackPanel>
+
+                                        <TextBlock
+                                            Text="☀ Light"
+                                            FontSize="14"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource AccentBrush}"/>
+
+                                        <TextBlock
+                                            x:Name="DetailLight"
+                                            FontSize="14"
+                                            Foreground="{DynamicResource AppForeground}"
+                                            TextWrapping="Wrap"
+                                            Margin="0,8,0,0"/>
+
+                                    </StackPanel>
+
+                                </Border>
+
+                            </Grid>
+
+
+                            <!-- SOIL / WATERING -->
+                            <Grid Margin="0,0,0,20">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+
+                                <Border
+                                    Grid.Column="0"
+                                    Background="{DynamicResource InputBackground}"
+                                    CornerRadius="12"
+                                    Padding="18"
+                                    Margin="0,0,8,0">
+
+                                    <StackPanel>
+
+                                        <TextBlock
+                                            Text="🌱 Soil"
+                                            FontSize="14"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource AccentBrush}"/>
+
+                                        <TextBlock
+                                            x:Name="DetailSoil"
+                                            FontSize="14"
+                                            Foreground="{DynamicResource AppForeground}"
+                                            TextWrapping="Wrap"
+                                            Margin="0,8,0,0"/>
+
+                                    </StackPanel>
+
+                                </Border>
+
+
+                                <Border
+                                    Grid.Column="1"
+                                    Background="{DynamicResource InputBackground}"
+                                    CornerRadius="12"
+                                    Padding="18"
+                                    Margin="8,0,0,0">
+
+                                    <StackPanel>
+
+                                        <TextBlock
+                                            Text="💧 Watering"
+                                            FontSize="14"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource AccentBrush}"/>
+
+                                        <TextBlock
+                                            x:Name="DetailWatering"
+                                            FontSize="14"
+                                            Foreground="{DynamicResource AppForeground}"
+                                            TextWrapping="Wrap"
+                                            Margin="0,8,0,0"/>
+
+                                    </StackPanel>
+
+                                </Border>
+
+                            </Grid>
+
+
+                            <!-- COMMON PROBLEMS -->
+                            <Border
+                                Background="{DynamicResource InputBackground}"
+                                CornerRadius="12"
+                                Padding="18"
+                                Margin="0,0,0,20">
+
+                                <StackPanel>
+
+                                    <TextBlock
+                                        Text="⚠ Common Problems"
+                                        FontSize="15"
+                                        FontWeight="Bold"
+                                        Foreground="{DynamicResource AccentBrush}"/>
+
+                                    <TextBlock
+                                        x:Name="DetailProblems"
+                                        FontSize="14"
+                                        Foreground="{DynamicResource AppForeground}"
+                                        TextWrapping="Wrap"
+                                        Margin="0,8,0,0"/>
+
+                                </StackPanel>
 
                             </Border>
 
 
-                            <!-- NAME / DESCRIPTION -->
-                            <StackPanel Grid.Column="1"
-                                        Margin="22,5,20,5"
-                                        VerticalAlignment="Center">
+                            <!-- GROWING TIP -->
+                            <Border
+                                Background="{DynamicResource InputBackground}"
+                                CornerRadius="12"
+                                Padding="18"
+                                Margin="0,0,0,20">
 
-                                <TextBlock x:Name="DetailName"
-                                           FontSize="30"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource AppForeground}"
-                                           TextWrapping="Wrap"/>
+                                <StackPanel>
 
-                                <TextBlock x:Name="DetailCategory"
-                                           FontSize="15"
-                                           Foreground="{DynamicResource AccentBrush}"
-                                           Margin="0,6,0,0"/>
+                                    <TextBlock
+                                        Text="💡 Growing Tip"
+                                        FontSize="15"
+                                        FontWeight="Bold"
+                                        Foreground="{DynamicResource AccentBrush}"/>
 
-                                <TextBlock x:Name="DetailDescription"
-                                           FontSize="14"
-                                           Foreground="{DynamicResource SecondaryText}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,8,0,0"/>
+                                    <TextBlock
+                                        x:Name="DetailTip"
+                                        FontSize="14"
+                                        Foreground="{DynamicResource AppForeground}"
+                                        TextWrapping="Wrap"
+                                        Margin="0,8,0,0"/>
 
-                            </StackPanel>
+                                </StackPanel>
 
+                            </Border>
 
-                            <!-- CLOSE X -->
-                            <Button Grid.Column="2"
-                                    Width="38"
-                                    Height="38"
-                                    Content="✕"
-                                    FontSize="16"
-                                    Click="CloseDetails_Click"
-                                    Background="Transparent"
-                                    Foreground="{DynamicResource SecondaryText}"
-                                    BorderThickness="0"
-                                    VerticalAlignment="Top"
-                                    Cursor="Hand"/>
 
-                        </Grid>
+                            <!-- FACT -->
+                            <Border
+                                Background="{DynamicResource InputBackground}"
+                                CornerRadius="12"
+                                Padding="18">
 
+                                <StackPanel>
 
-                        <!-- DETAILS CONTENT -->
-                        <ScrollViewer Grid.Row="1"
-                                      VerticalScrollBarVisibility="Auto">
+                                    <TextBlock
+                                        Text="🧠 Did You Know?"
+                                        FontSize="15"
+                                        FontWeight="Bold"
+                                        Foreground="{DynamicResource AccentBrush}"/>
 
-                            <StackPanel>
+                                    <TextBlock
+                                        x:Name="DetailFact"
+                                        FontSize="14"
+                                        Foreground="{DynamicResource AppForeground}"
+                                        TextWrapping="Wrap"
+                                        Margin="0,8,0,0"/>
 
+                                </StackPanel>
 
-                                <!-- GROWING CONDITIONS -->
-                                <TextBlock Text="Growing Conditions"
-                                           FontSize="20"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource AppForeground}"
-                                           Margin="0,0,0,12"/>
+                            </Border>
 
+                        </StackPanel>
 
-                                <!-- TEMPERATURE / LIGHT -->
-                                <Grid Margin="0,0,0,20">
+                    </ScrollViewer>
 
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
 
+                    <!-- CLOSE BUTTON -->
+                    <Button
+                        Grid.Row="2"
+                        Content="Close"
+                        Width="110"
+                        Height="40"
+                        HorizontalAlignment="Right"
+                        Margin="0,25,0,0"
+                        Click="CloseDetails_Click"
+                        Background="{DynamicResource AccentBrush}"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
 
-                                    <!-- TEMPERATURE -->
-                                    <Border Grid.Column="0"
-                                            Margin="0,0,8,0"
-                                            Padding="16"
-                                            CornerRadius="12"
-                                            Background="{DynamicResource InputBackground}">
+                </Grid>
 
-                                        <StackPanel>
+            </Border>
 
-                                            <TextBlock Text="🌡  Temperature"
-                                                       FontSize="15"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource AppForeground}"/>
-
-                                            <TextBlock x:Name="DetailTemperature"
-                                                       FontSize="14"
-                                                       TextWrapping="Wrap"
-                                                       Foreground="{DynamicResource SecondaryText}"
-                                                       Margin="0,7,0,0"/>
-
-                                        </StackPanel>
-
-                                    </Border>
-
-
-                                    <!-- LIGHT -->
-                                    <Border Grid.Column="1"
-                                            Margin="8,0,0,0"
-                                            Padding="16"
-                                            CornerRadius="12"
-                                            Background="{DynamicResource InputBackground}">
-
-                                        <StackPanel>
-
-                                            <TextBlock Text="☀  Light"
-                                                       FontSize="15"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource AppForeground}"/>
-
-                                            <TextBlock x:Name="DetailLight"
-                                                       FontSize="14"
-                                                       TextWrapping="Wrap"
-                                                       Foreground="{DynamicResource SecondaryText}"
-                                                       Margin="0,7,0,0"/>
-
-                                        </StackPanel>
-
-                                    </Border>
-
-                                </Grid>
-
-
-                                <!-- SOIL / WATERING -->
-                                <Grid Margin="0,0,0,25">
-
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-
-                                    <!-- SOIL -->
-                                    <Border Grid.Column="0"
-                                            Margin="0,0,8,0"
-                                            Padding="16"
-                                            CornerRadius="12"
-                                            Background="{DynamicResource InputBackground}">
-
-                                        <StackPanel>
-
-                                            <TextBlock Text="🌱  Soil"
-                                                       FontSize="15"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource AppForeground}"/>
-
-                                            <TextBlock x:Name="DetailSoil"
-                                                       FontSize="14"
-                                                       TextWrapping="Wrap"
-                                                       Foreground="{DynamicResource SecondaryText}"
-                                                       Margin="0,7,0,0"/>
-
-                                        </StackPanel>
-
-                                    </Border>
-
-
-                                    <!-- WATERING -->
-                                    <Border Grid.Column="1"
-                                            Margin="8,0,0,0"
-                                            Padding="16"
-                                            CornerRadius="12"
-                                            Background="{DynamicResource InputBackground}">
-
-                                        <StackPanel>
-
-                                            <TextBlock Text="💧  Watering"
-                                                       FontSize="15"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource AppForeground}"/>
-
-                                            <TextBlock x:Name="DetailWatering"
-                                                       FontSize="14"
-                                                       TextWrapping="Wrap"
-                                                       Foreground="{DynamicResource SecondaryText}"
-                                                       Margin="0,7,0,0"/>
-
-                                        </StackPanel>
-
-                                    </Border>
-
-                                </Grid>
-
-
-                                <!-- COMMON PROBLEMS -->
-                                <TextBlock Text="🐛 Common Problems"
-                                           FontSize="20"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource AppForeground}"
-                                           Margin="0,0,0,10"/>
-
-                                <Border Background="{DynamicResource InputBackground}"
-                                        CornerRadius="12"
-                                        Padding="16"
-                                        Margin="0,0,0,20">
-
-                                    <TextBlock x:Name="DetailProblems"
-                                               FontSize="14"
-                                               TextWrapping="Wrap"
-                                               Foreground="{DynamicResource SecondaryText}"/>
-
-                                </Border>
-
-
-                                <!-- GROWING TIP -->
-                                <Border Background="{DynamicResource InputBackground}"
-                                        CornerRadius="12"
-                                        Padding="18"
-                                        Margin="0,0,0,15">
-
-                                    <StackPanel>
-
-                                        <TextBlock Text="💡 Growing Tip"
-                                                   FontSize="17"
-                                                   FontWeight="Bold"
-                                                   Foreground="{DynamicResource AppForeground}"/>
-
-                                        <TextBlock x:Name="DetailTip"
-                                                   FontSize="14"
-                                                   TextWrapping="Wrap"
-                                                   Foreground="{DynamicResource SecondaryText}"
-                                                   Margin="0,7,0,0"/>
-
-                                    </StackPanel>
-
-                                </Border>
-
-
-                                <!-- FACT -->
-                                <Border Background="{DynamicResource InputBackground}"
-                                        CornerRadius="12"
-                                        Padding="18"
-                                        Margin="0,0,0,10">
-
-                                    <StackPanel>
-
-                                        <TextBlock Text="🔎 Did You Know?"
-                                                   FontSize="17"
-                                                   FontWeight="Bold"
-                                                   Foreground="{DynamicResource AppForeground}"/>
-
-                                        <TextBlock x:Name="DetailFact"
-                                                   FontSize="14"
-                                                   TextWrapping="Wrap"
-                                                   Foreground="{DynamicResource SecondaryText}"
-                                                   Margin="0,7,0,0"/>
-
-                                    </StackPanel>
-
-                                </Border>
-
-                            </StackPanel>
-
-                        </ScrollViewer>
-
-
-                        <!-- BOTTOM BUTTON -->
-                        <Button Grid.Row="2"
-                                Content="Close"
-                                Click="CloseDetails_Click"
-                                Width="110"
-                                Height="42"
-                                Padding="12,8"
-                                HorizontalAlignment="Right"
-                                Margin="0,18,0,0"
-                                Background="{DynamicResource AccentBrush}"
-                                Foreground="White"
-                                BorderThickness="0"
-                                Cursor="Hand"/>
-
-                    </Grid>
-
-                </Border>
-
-            </Grid>
-
-        </Border>
+        </Grid>
 
     </Grid>
 

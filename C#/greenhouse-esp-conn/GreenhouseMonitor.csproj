@@ -10,11 +10,13 @@
 
 	<ItemGroup>
 		<Resource Include="greenhouse.jpg" />
+
+		<Resource Include="Images\Vegetables\*.jpg" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.2" />
-	  <PackageReference Include="System.IO.Ports" Version="10.0.8" />
+		<PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.2" />
+		<PackageReference Include="System.IO.Ports" Version="10.0.8" />
 	</ItemGroup>
 
 </Project>
