@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace GreenhouseMonitor
 {
@@ -40,8 +41,7 @@ namespace GreenhouseMonitor
                     return;
                 }
 
-                string json =
-                    File.ReadAllText(settingsFile);
+                string json = File.ReadAllText(settingsFile);
 
                 AppSettings? settings =
                     JsonSerializer.Deserialize<AppSettings>(json);
@@ -52,12 +52,24 @@ namespace GreenhouseMonitor
                     return;
                 }
 
-                ThemeComboBox.SelectedIndex =
-                    settings.Theme.Equals(
-                        "Dark",
-                        StringComparison.OrdinalIgnoreCase)
-                        ? 1
-                        : 0;
+                // Select the theme that is CURRENTLY active.
+                if (Application.Current.Resources["AppBackground"]
+                    is SolidColorBrush backgroundBrush)
+                {
+                    Color color = backgroundBrush.Color;
+
+                    bool isDark =
+                        color.R < 100 &&
+                        color.G < 100 &&
+                        color.B < 100;
+
+                    ThemeComboBox.SelectedIndex =
+                        isDark ? 1 : 0;
+                }
+                else
+                {
+                    ThemeComboBox.SelectedIndex = 0;
+                }
 
                 SetIntervalSelection(settings.UpdateInterval);
 
@@ -74,9 +86,6 @@ namespace GreenhouseMonitor
 
                 ComPortTextBox.Text =
                     settings.COMPort;
-
-                // Apply the saved theme immediately
-                ThemeManager.ApplyTheme(settings.Theme);
             }
             catch
             {
@@ -87,7 +96,9 @@ namespace GreenhouseMonitor
         private void SetDefaultSettings()
         {
             ThemeComboBox.SelectedIndex = 0;
+
             IntervalComboBox.SelectedIndex = 1;
+
             ConnectionModeComboBox.SelectedIndex = 0;
 
             IpAddressTextBox.Text =
@@ -95,8 +106,6 @@ namespace GreenhouseMonitor
 
             ComPortTextBox.Text =
                 "COM3";
-
-            ThemeManager.ApplyTheme("Light");
         }
 
         private void SetIntervalSelection(int interval)
@@ -158,8 +167,10 @@ namespace GreenhouseMonitor
                     Theme = theme,
                     UpdateInterval = interval,
                     ConnectionMode = connectionMode,
-                    IPAddress = IpAddressTextBox.Text.Trim(),
-                    COMPort = ComPortTextBox.Text.Trim()
+                    IPAddress =
+                        IpAddressTextBox.Text.Trim(),
+                    COMPort =
+                        ComPortTextBox.Text.Trim()
                 };
 
                 string json =
@@ -174,7 +185,6 @@ namespace GreenhouseMonitor
                     settingsFile,
                     json);
 
-                // Apply theme immediately
                 ThemeManager.ApplyTheme(theme);
 
                 StatusMessage.Text =
@@ -186,7 +196,8 @@ namespace GreenhouseMonitor
             catch (Exception ex)
             {
                 StatusMessage.Text =
-                    "Error saving settings: " + ex.Message;
+                    "Error saving settings: "
+                    + ex.Message;
 
                 StatusMessage.Visibility =
                     Visibility.Visible;
@@ -204,6 +215,8 @@ namespace GreenhouseMonitor
 
                 SetDefaultSettings();
 
+                ThemeManager.ApplyTheme("Light");
+
                 StatusMessage.Text =
                     "Settings reset to default.";
 
@@ -213,7 +226,8 @@ namespace GreenhouseMonitor
             catch (Exception ex)
             {
                 StatusMessage.Text =
-                    "Error resetting settings: " + ex.Message;
+                    "Error resetting settings: "
+                    + ex.Message;
 
                 StatusMessage.Visibility =
                     Visibility.Visible;
@@ -232,8 +246,6 @@ namespace GreenhouseMonitor
                     ? "Dark"
                     : "Light";
 
-            // Preview the theme immediately.
-            // Saving will make it persistent.
             ThemeManager.ApplyTheme(theme);
         }
     }
