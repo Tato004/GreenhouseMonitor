@@ -1,6 +1,7 @@
 ﻿<Application x:Class="GreenhouseMonitor.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   
              StartupUri="MainWindow.xaml">
 
     <Application.Resources>
@@ -31,7 +32,13 @@
                          Color="#2E8B57"/>
 
         <SolidColorBrush x:Key="ControlHover"
-                         Color="#EBF3ED"/>
+                         Color="#E0EDE4"/>
+
+        <SolidColorBrush x:Key="ControlSelected"
+                         Color="#247A4A"/>
+
+        <SolidColorBrush x:Key="ControlSelectedText"
+                         Color="White"/>
 
 
         <!-- ========================= -->
@@ -94,6 +101,11 @@
             <Setter Property="VerticalContentAlignment"
                     Value="Center"/>
 
+            <!-- Prevent mouse wheel from changing the selected item
+                 when the ComboBox dropdown is closed. -->
+
+         
+
             <Setter Property="Template">
 
                 <Setter.Value>
@@ -102,7 +114,9 @@
 
                         <Grid>
 
-                            <!-- MAIN COMBOBOX BOX -->
+                            <!-- ========================= -->
+                            <!-- MAIN COMBOBOX -->
+                            <!-- ========================= -->
 
                             <Border
                                 x:Name="ComboBorder"
@@ -156,7 +170,9 @@
                             </Border>
 
 
+                            <!-- ========================= -->
                             <!-- DROPDOWN -->
+                            <!-- ========================= -->
 
                             <Popup
                                 x:Name="Popup"
@@ -216,7 +232,7 @@
                     Value="15"/>
 
             <Setter Property="Padding"
-                    Value="12,10"/>
+                    Value="12,11"/>
 
             <Setter Property="HorizontalContentAlignment"
                     Value="Stretch"/>
@@ -244,10 +260,13 @@
 
                         <ControlTemplate.Triggers>
 
+                            <!-- ========================= -->
                             <!-- HOVER -->
+                            <!-- ========================= -->
 
-                            <Trigger Property="IsMouseOver"
-                                     Value="True">
+                            <Trigger
+                                Property="IsMouseOver"
+                                Value="True">
 
                                 <Setter
                                     TargetName="ItemBorder"
@@ -257,10 +276,43 @@
                             </Trigger>
 
 
+                            <!-- ========================= -->
                             <!-- SELECTED -->
+                            <!-- ========================= -->
 
-                            <Trigger Property="IsSelected"
-                                     Value="True">
+                            <Trigger
+                                Property="IsSelected"
+                                Value="True">
+
+                                <Setter
+                                    TargetName="ItemBorder"
+                                    Property="Background"
+                                    Value="{DynamicResource ControlSelected}"/>
+
+                                <Setter
+                                    Property="Foreground"
+                                    Value="{DynamicResource ControlSelectedText}"/>
+
+                            </Trigger>
+
+
+                            <!-- ========================= -->
+                            <!-- SELECTED + HOVER -->
+                            <!-- ========================= -->
+
+                            <MultiTrigger>
+
+                                <MultiTrigger.Conditions>
+
+                                    <Condition
+                                        Property="IsSelected"
+                                        Value="True"/>
+
+                                    <Condition
+                                        Property="IsMouseOver"
+                                        Value="True"/>
+
+                                </MultiTrigger.Conditions>
 
                                 <Setter
                                     TargetName="ItemBorder"
@@ -269,9 +321,9 @@
 
                                 <Setter
                                     Property="Foreground"
-                                    Value="White"/>
+                                    Value="{DynamicResource ControlSelectedText}"/>
 
-                            </Trigger>
+                            </MultiTrigger>
 
                         </ControlTemplate.Triggers>
 

@@ -26,15 +26,12 @@ namespace GreenhouseMonitor
             LoadProfile();
         }
 
-        // =========================
-        // GET USER EMAIL FROM SQLITE
-        // =========================
-
         private string GetEmailForUser(string username)
         {
             try
             {
-                using AppDbContext db = new AppDbContext();
+                using AppDbContext db =
+                    new AppDbContext();
 
                 User? user =
                     db.Users.FirstOrDefault(
@@ -47,10 +44,6 @@ namespace GreenhouseMonitor
                 return "";
             }
         }
-
-        // =========================
-        // UPLOAD PROFILE PHOTO
-        // =========================
 
         private void UploadPhoto_Click(
             object sender,
@@ -88,10 +81,6 @@ namespace GreenhouseMonitor
             }
         }
 
-        // =========================
-        // REMOVE PROFILE PHOTO
-        // =========================
-
         private void RemovePhoto_Click(
             object sender,
             RoutedEventArgs e)
@@ -104,8 +93,7 @@ namespace GreenhouseMonitor
                 File.Delete(photoFile);
             }
 
-            ProfileImageBrush.ImageSource =
-                null;
+            ProfileImageBrush.ImageSource = null;
 
             ProfileImageEllipse.Visibility =
                 Visibility.Collapsed;
@@ -113,10 +101,6 @@ namespace GreenhouseMonitor
             DefaultAvatarIcon.Visibility =
                 Visibility.Visible;
         }
-
-        // =========================
-        // SAVE PROFILE INFO
-        // =========================
 
         private void Save_Click(
             object sender,
@@ -129,10 +113,6 @@ namespace GreenhouseMonitor
             MessageBox.Show(
                 "Profile saved!");
         }
-
-        // =========================
-        // LOAD PROFILE
-        // =========================
 
         private void LoadProfile()
         {

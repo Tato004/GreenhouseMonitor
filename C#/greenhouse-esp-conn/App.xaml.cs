@@ -1,4 +1,6 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using GreenhouseMonitor.Data;
 
 namespace GreenhouseMonitor
@@ -10,9 +12,24 @@ namespace GreenhouseMonitor
         {
             base.OnStartup(e);
 
-            // Create the SQLite database
-            // and migrate existing users.json accounts.
             DatabaseInitializer.Initialize();
+
+            EventManager.RegisterClassHandler(
+                typeof(ComboBox),
+                UIElement.PreviewMouseWheelEvent,
+                new MouseWheelEventHandler(
+                    ComboBox_PreviewMouseWheel));
+        }
+
+        private static void ComboBox_PreviewMouseWheel(
+            object sender,
+            MouseWheelEventArgs e)
+        {
+            if (sender is ComboBox comboBox &&
+                !comboBox.IsDropDownOpen)
+            {
+                e.Handled = true;
+            }
         }
     }
 }

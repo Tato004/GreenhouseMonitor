@@ -20,11 +20,7 @@
                 Foreground="{DynamicResource AppForeground}"
                 Margin="0,0,0,30"/>
 
-
-            <!-- ========================= -->
             <!-- APPEARANCE -->
-            <!-- ========================= -->
-
             <Border
                 Background="{DynamicResource CardBackground}"
                 BorderBrush="{DynamicResource BorderBrush}"
@@ -59,54 +55,6 @@
                         BorderBrush="{DynamicResource BorderBrush}"
                         SelectionChanged="ThemeComboBox_SelectionChanged">
 
-                        <ComboBox.ItemContainerStyle>
-                            <Style TargetType="ComboBoxItem">
-
-                                <Setter
-                                    Property="Foreground"
-                                    Value="{DynamicResource AppForeground}"/>
-
-                                <Setter
-                                    Property="Background"
-                                    Value="{DynamicResource InputBackground}"/>
-
-                                <Setter
-                                    Property="FontSize"
-                                    Value="15"/>
-
-                                <Setter
-                                    Property="Padding"
-                                    Value="12,10"/>
-
-                                <Style.Triggers>
-
-                                    <Trigger Property="IsMouseOver"
-                                             Value="True">
-
-                                        <Setter
-                                            Property="Background"
-                                            Value="{DynamicResource BorderBrush}"/>
-
-                                    </Trigger>
-
-                                    <Trigger Property="IsSelected"
-                                             Value="True">
-
-                                        <Setter
-                                            Property="Background"
-                                            Value="{DynamicResource AccentBrush}"/>
-
-                                        <Setter
-                                            Property="Foreground"
-                                            Value="White"/>
-
-                                    </Trigger>
-
-                                </Style.Triggers>
-
-                            </Style>
-                        </ComboBox.ItemContainerStyle>
-
                         <ComboBoxItem Content="Light"/>
                         <ComboBoxItem Content="Dark"/>
 
@@ -115,11 +63,7 @@
                 </StackPanel>
             </Border>
 
-
-            <!-- ========================= -->
             <!-- SENSOR SETTINGS -->
-            <!-- ========================= -->
-
             <Border
                 Background="{DynamicResource CardBackground}"
                 BorderBrush="{DynamicResource BorderBrush}"
@@ -153,69 +97,28 @@
                         Foreground="{DynamicResource AppForeground}"
                         BorderBrush="{DynamicResource BorderBrush}">
 
-                        <ComboBox.ItemContainerStyle>
-                            <Style TargetType="ComboBoxItem">
+                        <ComboBoxItem
+                            Content="1 second"
+                            Tag="1000"/>
 
-                                <Setter
-                                    Property="Foreground"
-                                    Value="{DynamicResource AppForeground}"/>
+                        <ComboBoxItem
+                            Content="2 seconds"
+                            Tag="2000"/>
 
-                                <Setter
-                                    Property="Background"
-                                    Value="{DynamicResource InputBackground}"/>
+                        <ComboBoxItem
+                            Content="5 seconds"
+                            Tag="5000"/>
 
-                                <Setter
-                                    Property="FontSize"
-                                    Value="15"/>
-
-                                <Setter
-                                    Property="Padding"
-                                    Value="12,10"/>
-
-                                <Style.Triggers>
-
-                                    <Trigger Property="IsMouseOver"
-                                             Value="True">
-
-                                        <Setter
-                                            Property="Background"
-                                            Value="{DynamicResource BorderBrush}"/>
-
-                                    </Trigger>
-
-                                    <Trigger Property="IsSelected"
-                                             Value="True">
-
-                                        <Setter
-                                            Property="Background"
-                                            Value="{DynamicResource AccentBrush}"/>
-
-                                        <Setter
-                                            Property="Foreground"
-                                            Value="White"/>
-
-                                    </Trigger>
-
-                                </Style.Triggers>
-
-                            </Style>
-                        </ComboBox.ItemContainerStyle>
-
-                        <ComboBoxItem Content="1 second" Tag="1000"/>
-                        <ComboBoxItem Content="2 seconds" Tag="2000"/>
-                        <ComboBoxItem Content="5 seconds" Tag="5000"/>
-                        <ComboBoxItem Content="10 seconds" Tag="10000"/>
+                        <ComboBoxItem
+                            Content="10 seconds"
+                            Tag="10000"/>
 
                     </ComboBox>
 
                 </StackPanel>
             </Border>
 
-
-            <!-- ========================= -->
             <!-- CONNECTION -->
-            <!-- ========================= -->
-
             <Border
                 Background="{DynamicResource CardBackground}"
                 BorderBrush="{DynamicResource BorderBrush}"
@@ -232,7 +135,6 @@
                         FontWeight="Bold"
                         Foreground="{DynamicResource AppForeground}"
                         Margin="0,0,0,18"/>
-
 
                     <TextBlock
                         Text="Default connection mode"
@@ -251,63 +153,13 @@
                         Foreground="{DynamicResource AppForeground}"
                         BorderBrush="{DynamicResource BorderBrush}">
 
-                        <ComboBox.ItemContainerStyle>
-                            <Style TargetType="ComboBoxItem">
-
-                                <Setter
-                                    Property="Foreground"
-                                    Value="{DynamicResource AppForeground}"/>
-
-                                <Setter
-                                    Property="Background"
-                                    Value="{DynamicResource InputBackground}"/>
-
-                                <Setter
-                                    Property="FontSize"
-                                    Value="15"/>
-
-                                <Setter
-                                    Property="Padding"
-                                    Value="12,10"/>
-
-                                <Style.Triggers>
-
-                                    <Trigger Property="IsMouseOver"
-                                             Value="True">
-
-                                        <Setter
-                                            Property="Background"
-                                            Value="{DynamicResource BorderBrush}"/>
-
-                                    </Trigger>
-
-                                    <Trigger Property="IsSelected"
-                                             Value="True">
-
-                                        <Setter
-                                            Property="Background"
-                                            Value="{DynamicResource AccentBrush}"/>
-
-                                        <Setter
-                                            Property="Foreground"
-                                            Value="White"/>
-
-                                    </Trigger>
-
-                                </Style.Triggers>
-
-                            </Style>
-                        </ComboBox.ItemContainerStyle>
-
                         <ComboBoxItem Content="Simulation"/>
                         <ComboBoxItem Content="WiFi"/>
                         <ComboBoxItem Content="USB"/>
 
                     </ComboBox>
 
-
                     <!-- IP ADDRESS -->
-
                     <TextBlock
                         Text="ESP32 IP Address"
                         FontSize="15"
@@ -326,9 +178,7 @@
                         Foreground="{DynamicResource AppForeground}"
                         BorderBrush="{DynamicResource BorderBrush}"/>
 
-
                     <!-- COM PORT -->
-
                     <TextBlock
                         Text="COM Port"
                         FontSize="15"
@@ -349,11 +199,7 @@
                 </StackPanel>
             </Border>
 
-
-            <!-- ========================= -->
             <!-- BUTTONS -->
-            <!-- ========================= -->
-
             <StackPanel
                 Orientation="Horizontal"
                 HorizontalAlignment="Right">
@@ -376,9 +222,7 @@
 
             </StackPanel>
 
-
             <!-- STATUS -->
-
             <TextBlock
                 x:Name="StatusMessage"
                 Text=""
