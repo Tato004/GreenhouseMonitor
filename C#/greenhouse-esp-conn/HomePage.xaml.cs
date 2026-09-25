@@ -3,949 +3,91 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace GreenhouseMonitor
 {
     public partial class HomePage : Page
     {
-        private readonly List<Vegetable> vegetables = new();
+        private class Vegetable
+        {
+            public string Name { get; set; } = "";
+            public string Emoji { get; set; } = "";
+            public string Category { get; set; } = "";
+            public string Description { get; set; } = "";
+            public string Watering { get; set; } = "";
+            public string Light { get; set; } = "";
+            public string Temperature { get; set; } = "";
+            public string Soil { get; set; } = "";
+            public string Problems { get; set; } = "";
+            public string Tip { get; set; } = "";
+            public string Fact { get; set; } = "";
+        }
+
+        private readonly List<Vegetable> vegetables;
 
         public HomePage()
         {
+            vegetables = CreateVegetables();
+
             InitializeComponent();
 
-            CreateVegetables();
+            Loaded += HomePage_Loaded;
+        }
+
+        private void HomePage_Loaded(object sender, RoutedEventArgs e)
+        {
             DisplayVegetables();
         }
 
-
-        private void CreateVegetables()
-        {
-            vegetables.AddRange(new List<Vegetable>
-            {
-                new Vegetable(
-                    "Tomato",
-                    "🍅",
-                    "Fruit vegetables",
-                    "Warm-season vegetable that needs plenty of sunlight and consistent moisture.",
-                    "Water deeply when the top layer of soil begins to dry.",
-                    "Full sun is best.",
-                    "Warm conditions. Protect from frost.",
-                    "Rich, fertile and well-drained soil.",
-                    "Aphids, whiteflies, fungal diseases and blossom-end rot.",
-                    "Keep watering consistent, especially when fruits are developing.",
-                    "Botanically, a tomato is a fruit, although it is commonly used as a vegetable."
-                ),
-
-                new Vegetable(
-                    "Cucumber",
-                    "🥒",
-                    "Fruit vegetables",
-                    "Fast-growing crop that prefers warmth, sunlight and regular watering.",
-                    "Keep the soil evenly moist without leaving it waterlogged.",
-                    "Full sun.",
-                    "Warm temperatures are preferred.",
-                    "Fertile soil with good drainage.",
-                    "Powdery mildew, aphids, cucumber beetles and spider mites.",
-                    "Give cucumbers support to climb if growing vertically.",
-                    "Cucumbers contain a very high percentage of water."
-                ),
-
-                new Vegetable(
-                    "Bell Pepper",
-                    "🫑",
-                    "Fruit vegetables",
-                    "Warm-season crop that produces sweet, colorful fruits.",
-                    "Water regularly while avoiding constantly wet soil.",
-                    "Full sun.",
-                    "Warm conditions; sensitive to frost.",
-                    "Fertile, well-drained soil.",
-                    "Aphids, spider mites and fungal diseases.",
-                    "Do not plant peppers outside until cold temperatures have passed.",
-                    "Green, yellow, orange and red peppers can be different stages of ripeness."
-                ),
-
-                new Vegetable(
-                    "Jalapeño",
-                    "🌶️",
-                    "Fruit vegetables",
-                    "Hot pepper that enjoys warm conditions and plenty of sunlight.",
-                    "Keep moisture consistent, especially during flowering and fruiting.",
-                    "Full sun.",
-                    "Warm temperatures.",
-                    "Well-drained fertile soil.",
-                    "Aphids, spider mites and fungal problems.",
-                    "Avoid overwatering because pepper roots dislike waterlogged soil.",
-                    "Jalapeños can become hotter as the fruit matures."
-                ),
-
-                new Vegetable(
-                    "Eggplant",
-                    "🍆",
-                    "Fruit vegetables",
-                    "Warm-season crop with large leaves and heat-loving fruits.",
-                    "Water deeply and regularly.",
-                    "Full sun.",
-                    "Warm weather is ideal.",
-                    "Fertile, well-drained soil.",
-                    "Aphids, flea beetles and spider mites.",
-                    "Mulching can help keep soil moisture more stable.",
-                    "Eggplant belongs to the same plant family as tomatoes and peppers."
-                ),
-
-                new Vegetable(
-                    "Zucchini",
-                    "🥒",
-                    "Fruit vegetables",
-                    "Fast-growing squash that can produce large harvests from a few plants.",
-                    "Water regularly at the base of the plant.",
-                    "Full sun.",
-                    "Warm conditions.",
-                    "Rich, well-drained soil.",
-                    "Powdery mildew, squash bugs and vine borers.",
-                    "Harvest young fruits regularly to encourage continued production.",
-                    "Zucchini fruits can grow extremely quickly in warm weather."
-                ),
-
-                new Vegetable(
-                    "Pumpkin",
-                    "🎃",
-                    "Fruit vegetables",
-                    "Large squash plant that needs plenty of space to grow.",
-                    "Water deeply and consistently.",
-                    "Full sun.",
-                    "Warm temperatures.",
-                    "Rich soil with plenty of organic matter.",
-                    "Powdery mildew, squash bugs and vine borers.",
-                    "Give vines plenty of room or train them carefully.",
-                    "Pumpkins are botanically fruits because they develop from flowers."
-                ),
-
-                new Vegetable(
-                    "Broccoli",
-                    "🥦",
-                    "Other",
-                    "Cool-season crop grown mainly for its large flower head.",
-                    "Keep soil evenly moist.",
-                    "Full sun to partial shade.",
-                    "Prefers cool to moderate temperatures.",
-                    "Fertile soil rich in organic matter.",
-                    "Cabbage worms, aphids and slugs.",
-                    "Harvest the main head while the buds are still tightly closed.",
-                    "The broccoli head is actually a collection of unopened flower buds."
-                ),
-
-                new Vegetable(
-                    "Cauliflower",
-                    "🥦",
-                    "Other",
-                    "Cool-season crop that produces a compact white or colored flower head.",
-                    "Regular moisture is important.",
-                    "Full sun.",
-                    "Cool to moderate temperatures.",
-                    "Fertile, well-drained soil.",
-                    "Cabbage worms, aphids and slugs.",
-                    "Avoid large swings between dry and wet soil.",
-                    "The edible cauliflower head is made of undeveloped flower structures."
-                ),
-
-                new Vegetable(
-                    "Cabbage",
-                    "🥬",
-                    "Leafy vegetables",
-                    "Hardy leafy crop that grows best during cooler weather.",
-                    "Keep soil consistently moist.",
-                    "Full sun to partial shade.",
-                    "Cool to moderate temperatures.",
-                    "Fertile soil with good drainage.",
-                    "Cabbage worms, aphids and slugs.",
-                    "Inspect leaves regularly for caterpillars and eggs.",
-                    "Cabbage belongs to the same species as broccoli and cauliflower."
-                ),
-
-                new Vegetable(
-                    "Lettuce",
-                    "🥬",
-                    "Leafy vegetables",
-                    "Fast-growing leafy vegetable that prefers cool conditions.",
-                    "Keep soil lightly and consistently moist.",
-                    "Full sun in cool weather; some shade in heat.",
-                    "Cool temperatures are best.",
-                    "Moist, fertile soil.",
-                    "Aphids, slugs and snails.",
-                    "Provide afternoon shade when temperatures become very high.",
-                    "Lettuce can become bitter when exposed to excessive heat."
-                ),
-
-                new Vegetable(
-                    "Spinach",
-                    "🌿",
-                    "Leafy vegetables",
-                    "Nutrient-rich leafy crop that prefers cool weather.",
-                    "Keep soil evenly moist.",
-                    "Full sun to partial shade.",
-                    "Cool weather.",
-                    "Fertile soil with good drainage.",
-                    "Aphids, leaf miners and slugs.",
-                    "Harvest outer leaves first to extend the harvest.",
-                    "Spinach is a good cool-season crop and can tolerate light frost."
-                ),
-
-                new Vegetable(
-                    "Kale",
-                    "🥬",
-                    "Leafy vegetables",
-                    "Hardy leafy green that tolerates cooler conditions well.",
-                    "Water regularly, especially during dry periods.",
-                    "Full sun to partial shade.",
-                    "Cool to moderate temperatures.",
-                    "Fertile, well-drained soil.",
-                    "Cabbage worms, aphids and slugs.",
-                    "Remove damaged leaves and inspect the underside for caterpillars.",
-                    "Cold weather can make kale leaves taste sweeter."
-                ),
-
-                new Vegetable(
-                    "Arugula",
-                    "🌿",
-                    "Leafy vegetables",
-                    "Peppery leafy green that grows quickly.",
-                    "Keep soil evenly moist.",
-                    "Full sun to partial shade.",
-                    "Cool temperatures are preferred.",
-                    "Fertile, well-drained soil.",
-                    "Flea beetles, aphids and slugs.",
-                    "Harvest young leaves for a milder flavor.",
-                    "Arugula can become much more peppery during hot weather."
-                ),
-
-                new Vegetable(
-                    "Swiss Chard",
-                    "🥬",
-                    "Leafy vegetables",
-                    "Colorful leafy vegetable that can produce for a long period.",
-                    "Water regularly.",
-                    "Full sun to partial shade.",
-                    "Cool to moderate temperatures.",
-                    "Fertile, well-drained soil.",
-                    "Aphids, leaf miners and slugs.",
-                    "Harvest outer leaves while leaving the center growing point intact.",
-                    "Chard can have red, yellow, pink or white stems."
-                ),
-
-                new Vegetable(
-                    "Bok Choy",
-                    "🥬",
-                    "Leafy vegetables",
-                    "Asian leafy vegetable with crisp stems and tender leaves.",
-                    "Keep soil consistently moist.",
-                    "Full sun to partial shade.",
-                    "Cool weather.",
-                    "Fertile, moisture-retaining soil.",
-                    "Cabbage worms, flea beetles and slugs.",
-                    "Grow during cooler weather to reduce bolting.",
-                    "Bok choy is also known as pak choi."
-                ),
-
-                new Vegetable(
-                    "Carrot",
-                    "🥕",
-                    "Root vegetables",
-                    "Root crop that develops best in loose, stone-free soil.",
-                    "Keep soil moist during germination and early growth.",
-                    "Full sun.",
-                    "Cool to moderate temperatures.",
-                    "Loose, deep and well-drained soil.",
-                    "Carrot rust flies, aphids and root diseases.",
-                    "Avoid compacted soil because it can cause crooked roots.",
-                    "Carrot roots can be orange, purple, yellow, white or red."
-                ),
-
-                new Vegetable(
-                    "Radish",
-                    "🌱",
-                    "Root vegetables",
-                    "Very fast-growing root crop suitable for small spaces.",
-                    "Water regularly to keep roots from becoming tough.",
-                    "Full sun to partial shade.",
-                    "Cool weather.",
-                    "Loose, well-drained soil.",
-                    "Flea beetles, aphids and root pests.",
-                    "Harvest promptly because mature radishes can become woody.",
-                    "Some radish varieties can be ready in only a few weeks."
-                ),
-
-                new Vegetable(
-                    "Beetroot",
-                    "🟣",
-                    "Root vegetables",
-                    "Root vegetable grown for both its roots and edible leaves.",
-                    "Keep soil evenly moist.",
-                    "Full sun to partial shade.",
-                    "Cool to moderate temperatures.",
-                    "Loose, fertile soil.",
-                    "Leaf miners, aphids and fungal diseases.",
-                    "Thin seedlings so roots have enough space to develop.",
-                    "Beet leaves are edible and can be cooked like other greens."
-                ),
-
-                new Vegetable(
-                    "Turnip",
-                    "🌱",
-                    "Root vegetables",
-                    "Fast-growing cool-season root crop.",
-                    "Water consistently.",
-                    "Full sun to partial shade.",
-                    "Cool weather.",
-                    "Loose, fertile soil.",
-                    "Flea beetles, aphids and cabbage worms.",
-                    "Harvest roots while they are still young and tender.",
-                    "Both the root and leaves can be eaten."
-                ),
-
-                new Vegetable(
-                    "Parsnip",
-                    "🥕",
-                    "Root vegetables",
-                    "Hardy root vegetable related to carrots.",
-                    "Keep soil moist during germination and early growth.",
-                    "Full sun.",
-                    "Cool weather.",
-                    "Deep, loose soil.",
-                    "Aphids, root flies and fungal diseases.",
-                    "Remove stones and compacted soil before planting.",
-                    "Frost can improve the sweetness of parsnip roots."
-                ),
-
-                new Vegetable(
-                    "Potato",
-                    "🥔",
-                    "Root vegetables",
-                    "Tuber crop that develops underground on the plant's stems.",
-                    "Water consistently while tubers are developing.",
-                    "Full sun.",
-                    "Cool to moderate temperatures.",
-                    "Loose, well-drained soil.",
-                    "Colorado potato beetles, aphids and late blight.",
-                    "Hill soil around developing plants to protect tubers from sunlight.",
-                    "The potato is technically a modified underground stem called a tuber."
-                ),
-
-                new Vegetable(
-                    "Sweet Potato",
-                    "🍠",
-                    "Root vegetables",
-                    "Warm-season crop grown for its sweet underground storage roots.",
-                    "Water regularly during establishment and root development.",
-                    "Full sun.",
-                    "Warm temperatures.",
-                    "Loose, well-drained soil.",
-                    "Weevils, wireworms and fungal problems.",
-                    "Give vines enough room to spread.",
-                    "Sweet potatoes are not closely related to ordinary potatoes."
-                ),
-
-                new Vegetable(
-                    "Onion",
-                    "🧅",
-                    "Alliums",
-                    "Bulb crop that needs a long growing period for large bulbs.",
-                    "Water regularly while bulbs are forming.",
-                    "Full sun.",
-                    "Cool conditions early, warmer conditions during bulb formation.",
-                    "Fertile, well-drained soil.",
-                    "Thrips, onion flies and fungal diseases.",
-                    "Stop heavy watering as bulbs approach maturity and leaves begin falling.",
-                    "Onions belong to the same genus as garlic and leeks."
-                ),
-
-                new Vegetable(
-                    "Garlic",
-                    "🧄",
-                    "Alliums",
-                    "Hardy bulb crop commonly planted in autumn or early winter.",
-                    "Water during active growth but avoid waterlogged soil.",
-                    "Full sun.",
-                    "Cool weather during early growth.",
-                    "Loose, fertile and well-drained soil.",
-                    "Thrips, mites and fungal diseases.",
-                    "Allow the soil to dry somewhat as bulbs mature.",
-                    "Each garlic clove can grow into a new garlic bulb."
-                ),
-
-                new Vegetable(
-                    "Leek",
-                    "🌱",
-                    "Alliums",
-                    "Long-season allium grown for its thick white and green stalk.",
-                    "Keep soil evenly moist.",
-                    "Full sun.",
-                    "Cool to moderate temperatures.",
-                    "Fertile, well-drained soil.",
-                    "Thrips, onion flies and fungal diseases.",
-                    "Gradually mound soil around the base to produce a longer white stem.",
-                    "Leeks are closely related to onions and garlic."
-                ),
-
-                new Vegetable(
-                    "Shallot",
-                    "🧅",
-                    "Alliums",
-                    "Small bulb crop that produces clusters of bulbs.",
-                    "Water regularly during active growth.",
-                    "Full sun.",
-                    "Cool to moderate conditions.",
-                    "Well-drained fertile soil.",
-                    "Thrips and fungal diseases.",
-                    "Avoid excessive nitrogen because it can encourage leaves over bulbs.",
-                    "One planted shallot can produce several new bulbs."
-                ),
-
-                new Vegetable(
-                    "Chives",
-                    "🌿",
-                    "Alliums",
-                    "Perennial herb with mild onion-flavored leaves.",
-                    "Keep soil moderately moist.",
-                    "Full sun to partial shade.",
-                    "Cool to moderate temperatures.",
-                    "Fertile, well-drained soil.",
-                    "Aphids and fungal diseases.",
-                    "Cut leaves regularly to encourage fresh growth.",
-                    "Chive flowers are edible and attractive to pollinators."
-                ),
-
-                new Vegetable(
-                    "Green Bean",
-                    "🫘",
-                    "Legumes",
-                    "Productive warm-season crop that can be grown as a bush or climbing plant.",
-                    "Water regularly during flowering and pod development.",
-                    "Full sun.",
-                    "Warm weather.",
-                    "Fertile, well-drained soil.",
-                    "Aphids, bean beetles and fungal diseases.",
-                    "Harvest pods frequently to encourage more production.",
-                    "Beans can help add nitrogen to the soil through their root bacteria."
-                ),
-
-                new Vegetable(
-                    "Pea",
-                    "🫛",
-                    "Legumes",
-                    "Cool-season legume grown for sweet edible seeds and pods.",
-                    "Keep soil evenly moist.",
-                    "Full sun to partial shade.",
-                    "Cool weather.",
-                    "Fertile, well-drained soil.",
-                    "Aphids, pea moths and fungal diseases.",
-                    "Provide climbing support for tall varieties.",
-                    "Peas can fix atmospheric nitrogen through bacteria living in their roots."
-                ),
-
-                new Vegetable(
-                    "Corn",
-                    "🌽",
-                    "Other",
-                    "Tall warm-season crop that needs sunlight, nutrients and adequate water.",
-                    "Water deeply during flowering and ear development.",
-                    "Full sun.",
-                    "Warm weather.",
-                    "Fertile, moisture-retaining soil.",
-                    "Stink bugs, corn borers and fungal diseases.",
-                    "Plant corn in blocks rather than one long row for better pollination.",
-                    "Corn is wind-pollinated and plants pollinate each other."
-                ),
-
-                new Vegetable(
-                    "Asparagus",
-                    "🌱",
-                    "Other",
-                    "Long-lived perennial vegetable grown for its young shoots.",
-                    "Keep soil moderately moist.",
-                    "Full sun.",
-                    "Cool to moderate conditions.",
-                    "Deep, fertile and well-drained soil.",
-                    "Asparagus beetles and fungal diseases.",
-                    "Prepare the planting area carefully because asparagus can produce for many years.",
-                    "A well-established asparagus bed can remain productive for many years."
-                ),
-
-                new Vegetable(
-                    "Celery",
-                    "🌿",
-                    "Other",
-                    "Cool-season crop requiring consistent moisture for crisp stalks.",
-                    "Keep soil consistently moist.",
-                    "Full sun to partial shade.",
-                    "Cool temperatures.",
-                    "Rich, moisture-retaining soil.",
-                    "Aphids, leaf miners and fungal diseases.",
-                    "Do not allow the soil to dry out severely.",
-                    "Celery contains a large amount of water."
-                ),
-
-                new Vegetable(
-                    "Okra",
-                    "🌿",
-                    "Fruit vegetables",
-                    "Heat-loving plant producing edible green pods.",
-                    "Water regularly during flowering and pod production.",
-                    "Full sun.",
-                    "Hot weather.",
-                    "Fertile, well-drained soil.",
-                    "Aphids, stink bugs and fungal diseases.",
-                    "Harvest pods while they are young and tender.",
-                    "Okra flowers are related to hibiscus flowers."
-                ),
-
-                new Vegetable(
-                    "Fennel",
-                    "🌿",
-                    "Other",
-                    "Aromatic plant grown for its bulb, leaves and seeds.",
-                    "Water moderately and consistently.",
-                    "Full sun.",
-                    "Cool to moderate conditions.",
-                    "Well-drained fertile soil.",
-                    "Aphids and fungal diseases.",
-                    "Give bulb fennel enough space to develop properly.",
-                    "Fennel has a distinctive anise-like flavor."
-                ),
-
-                new Vegetable(
-                    "Kohlrabi",
-                    "🥬",
-                    "Other",
-                    "Cool-season vegetable with a swollen edible stem above the soil.",
-                    "Keep soil evenly moist.",
-                    "Full sun.",
-                    "Cool weather.",
-                    "Fertile, well-drained soil.",
-                    "Cabbage worms, flea beetles and aphids.",
-                    "Harvest when the swollen stem is still tender.",
-                    "The edible part of kohlrabi is actually a swollen stem."
-                ),
-
-                new Vegetable(
-                    "Collard Greens",
-                    "🥬",
-                    "Leafy vegetables",
-                    "Hardy leafy green related to cabbage and kale.",
-                    "Water regularly.",
-                    "Full sun to partial shade.",
-                    "Cool to moderate temperatures.",
-                    "Fertile soil.",
-                    "Cabbage worms, aphids and slugs.",
-                    "Harvest the outer leaves first so the plant can continue growing.",
-                    "Collards can tolerate cooler temperatures better than many leafy greens."
-                ),
-
-                new Vegetable(
-                    "Mustard Greens",
-                    "🌿",
-                    "Leafy vegetables",
-                    "Fast-growing leafy crop with a strong peppery flavor.",
-                    "Keep soil moist.",
-                    "Full sun to partial shade.",
-                    "Cool weather.",
-                    "Fertile, well-drained soil.",
-                    "Flea beetles, aphids and cabbage worms.",
-                    "Harvest young leaves for a milder flavor.",
-                    "Hot weather can make mustard greens significantly more pungent."
-                ),
-
-                new Vegetable(
-                    "Daikon",
-                    "🌱",
-                    "Root vegetables",
-                    "Large Japanese radish that develops long white roots.",
-                    "Water consistently.",
-                    "Full sun.",
-                    "Cool weather.",
-                    "Deep, loose soil.",
-                    "Flea beetles, aphids and root pests.",
-                    "Remove stones and compacted soil so roots can grow straight.",
-                    "Some daikon varieties can grow very large."
-                ),
-
-                new Vegetable(
-                    "Rutabaga",
-                    "🟣",
-                    "Root vegetables",
-                    "Hardy root crop that grows well in cool conditions.",
-                    "Keep soil evenly moist.",
-                    "Full sun.",
-                    "Cool weather.",
-                    "Fertile, well-drained soil.",
-                    "Flea beetles, cabbage worms and aphids.",
-                    "Harvest roots before they become excessively large and tough.",
-                    "Rutabaga is sometimes called Swedish turnip."
-                ),
-
-                new Vegetable(
-                    "Watercress",
-                    "🌿",
-                    "Leafy vegetables",
-                    "Peppery leafy green that naturally grows in very moist conditions.",
-                    "Needs consistently moist conditions.",
-                    "Partial shade to full sun with adequate water.",
-                    "Cool to moderate temperatures.",
-                    "Moist, nutrient-rich growing medium.",
-                    "Aphids, slugs and fungal diseases.",
-                    "Never allow the growing medium to dry completely.",
-                    "Watercress is one of the oldest leafy vegetables known to be cultivated."
-                ),
-
-                new Vegetable(
-                    "Endive",
-                    "🥬",
-                    "Leafy vegetables",
-                    "Leafy crop with a slightly bitter flavor.",
-                    "Keep soil evenly moist.",
-                    "Full sun to partial shade.",
-                    "Cool temperatures.",
-                    "Fertile, well-drained soil.",
-                    "Aphids, slugs and fungal diseases.",
-                    "Cool conditions help produce tender leaves.",
-                    "Endive's mild bitterness makes it useful in salads and cooking."
-                ),
-
-                new Vegetable(
-                    "Artichoke",
-                    "🌿",
-                    "Other",
-                    "Perennial vegetable grown for its immature flower head.",
-                    "Water deeply during active growth.",
-                    "Full sun.",
-                    "Mild to moderate conditions.",
-                    "Deep, fertile and well-drained soil.",
-                    "Aphids, slugs and fungal diseases.",
-                    "Give mature plants plenty of space.",
-                    "The part we eat is an immature flower bud."
-                ),
-
-                new Vegetable(
-                    "Cress",
-                    "🌿",
-                    "Leafy vegetables",
-                    "Very fast-growing leafy green with a peppery flavor.",
-                    "Keep growing medium consistently moist.",
-                    "Partial shade to full sun.",
-                    "Cool temperatures.",
-                    "Moist, fertile growing medium.",
-                    "Aphids and slugs.",
-                    "Harvest young leaves frequently.",
-                    "Garden cress can be ready to harvest very quickly."
-                ),
-
-                new Vegetable(
-                    "Squash",
-                    "🎃",
-                    "Fruit vegetables",
-                    "Warm-season crop producing large edible fruits on spreading vines.",
-                    "Water deeply and consistently.",
-                    "Full sun.",
-                    "Warm weather.",
-                    "Rich, well-drained soil.",
-                    "Squash bugs, vine borers and powdery mildew.",
-                    "Give vines enough room to spread.",
-                    "Squash flowers are edible and can be stuffed or fried."
-                ),
-
-                new Vegetable(
-                    "Watermelon",
-                    "🍉",
-                    "Fruit vegetables",
-                    "Warm-season vine crop that needs heat, space and plenty of sunlight.",
-                    "Water deeply during fruit development.",
-                    "Full sun.",
-                    "Hot weather.",
-                    "Warm, fertile, well-drained soil.",
-                    "Aphids, spider mites and fungal diseases.",
-                    "Avoid irregular watering when fruits are developing.",
-                    "Watermelons are botanically berries known as pepos."
-                ),
-
-                new Vegetable(
-                    "Melon",
-                    "🍈",
-                    "Fruit vegetables",
-                    "Warm-season vine crop producing sweet aromatic fruits.",
-                    "Water consistently until fruit is nearly mature.",
-                    "Full sun.",
-                    "Warm to hot weather.",
-                    "Fertile, well-drained soil.",
-                    "Aphids, spider mites and powdery mildew.",
-                    "Reduce watering slightly as fruits approach maturity.",
-                    "Melons need a long warm growing season."
-                ),
-
-                new Vegetable(
-                    "Brussels Sprouts",
-                    "🥬",
-                    "Leafy vegetables",
-                    "Tall cool-season plant producing many small cabbage-like sprouts.",
-                    "Keep soil evenly moist.",
-                    "Full sun.",
-                    "Cool temperatures.",
-                    "Fertile, well-drained soil.",
-                    "Cabbage worms, aphids and slugs.",
-                    "Cool weather helps the sprouts develop better flavor.",
-                    "The edible sprouts grow along the main stem of the plant."
-                ),
-
-                new Vegetable(
-                    "Bitter Melon",
-                    "🥒",
-                    "Fruit vegetables",
-                    "Warm-season climbing plant producing distinctive bitter fruits.",
-                    "Water regularly while avoiding waterlogged soil.",
-                    "Full sun.",
-                    "Hot weather.",
-                    "Fertile, well-drained soil.",
-                    "Aphids, spider mites and fungal diseases.",
-                    "Provide a trellis or other climbing support.",
-                    "The fruit becomes more bitter as it matures."
-                ),
-
-                new Vegetable(
-                    "Amaranth Greens",
-                    "🌿",
-                    "Leafy vegetables",
-                    "Heat-tolerant leafy vegetable that can be harvested young.",
-                    "Water during dry periods.",
-                    "Full sun to partial shade.",
-                    "Warm weather.",
-                    "Fertile, well-drained soil.",
-                    "Aphids, leaf miners and fungal diseases.",
-                    "Harvest young leaves regularly to encourage new growth.",
-                    "Amaranth greens are eaten in many cuisines around the world."
-                ),
-
-                new Vegetable(
-                    "Romanesco",
-                    "🥦",
-                    "Other",
-                    "Distinctive green vegetable related to broccoli and cauliflower.",
-                    "Keep soil evenly moist.",
-                    "Full sun.",
-                    "Cool to moderate temperatures.",
-                    "Fertile, well-drained soil.",
-                    "Cabbage worms, aphids and slugs.",
-                    "Grow during cooler weather for better head development.",
-                    "Romanesco has a naturally occurring fractal-like spiral pattern."
-                ),
-
-                new Vegetable(
-                    "Jerusalem Artichoke",
-                    "🌻",
-                    "Root vegetables",
-                    "Tall plant grown for its edible underground tubers.",
-                    "Water during dry periods.",
-                    "Full sun.",
-                    "Cool to moderate conditions.",
-                    "Loose, well-drained soil.",
-                    "Aphids and fungal diseases.",
-                    "Give plants plenty of space because they can grow very tall.",
-                    "Despite its name, it is not closely related to the globe artichoke."
-                )
-            });
-        }
-
+        // =========================================================
+        // DISPLAY / SEARCH / FILTER
+        // =========================================================
 
         private void DisplayVegetables()
         {
+            if (VegetablePanel == null)
+                return;
+
             VegetablePanel.Children.Clear();
 
-            string search =
+            string searchText =
                 SearchTextBox?.Text?.Trim().ToLower() ?? "";
 
-            string category =
-                GetSelectedCategory();
+            string selectedCategory = "All vegetables";
 
-            List<Vegetable> filtered =
-                vegetables
-                    .Where(v =>
-                        string.IsNullOrWhiteSpace(search) ||
-                        v.Name.ToLower().Contains(search) ||
-                        v.Category.ToLower().Contains(search))
-                    .Where(v =>
-                        category == "All vegetables" ||
-                        v.Category == category)
-                    .ToList();
+            if (CategoryComboBox?.SelectedItem is ComboBoxItem item)
+            {
+                selectedCategory =
+                    item.Content?.ToString() ?? "All vegetables";
+            }
 
-            foreach (Vegetable vegetable in filtered)
+            IEnumerable<Vegetable> filtered = vegetables;
+
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                filtered = filtered.Where(v =>
+                    v.Name.ToLower().Contains(searchText) ||
+                    v.Category.ToLower().Contains(searchText) ||
+                    v.Description.ToLower().Contains(searchText));
+            }
+
+            if (selectedCategory != "All vegetables")
+            {
+                filtered = filtered.Where(v =>
+                    v.Category == selectedCategory);
+            }
+
+            List<Vegetable> results = filtered.ToList();
+
+            ResultsText.Text = $"{results.Count} vegetables";
+
+            foreach (Vegetable vegetable in results)
             {
                 VegetablePanel.Children.Add(
                     CreateVegetableCard(vegetable));
             }
-
-            ResultsText.Text =
-                $"{filtered.Count} vegetable" +
-                (filtered.Count == 1 ? "" : "s");
-        }
-
-
-        private Border CreateVegetableCard(
-            Vegetable vegetable)
-        {
-            Border card =
-                new Border
-                {
-                    Width = 190,
-                    Height = 155,
-                    Margin = new Thickness(6),
-                    Padding = new Thickness(15),
-                    Background =
-                        (Brush)FindResource("CardBackground"),
-                    BorderBrush =
-                        (Brush)FindResource("BorderBrush"),
-                    BorderThickness =
-                        new Thickness(1),
-                    CornerRadius =
-                        new CornerRadius(12),
-                    Cursor =
-                        System.Windows.Input.Cursors.Hand
-                };
-
-            StackPanel content =
-                new StackPanel();
-
-            TextBlock emoji =
-                new TextBlock
-                {
-                    Text = vegetable.Emoji,
-                    FontSize = 32,
-                    HorizontalAlignment =
-                        HorizontalAlignment.Center
-                };
-
-            TextBlock name =
-                new TextBlock
-                {
-                    Text = vegetable.Name,
-                    FontSize = 17,
-                    FontWeight = FontWeights.Bold,
-                    Foreground =
-                        (Brush)FindResource("AppForeground"),
-                    HorizontalAlignment =
-                        HorizontalAlignment.Center,
-                    TextAlignment =
-                        TextAlignment.Center,
-                    TextWrapping =
-                        TextWrapping.Wrap,
-                    Margin =
-                        new Thickness(0, 7, 0, 3)
-                };
-
-            TextBlock category =
-                new TextBlock
-                {
-                    Text = vegetable.Category,
-                    FontSize = 12,
-                    Foreground =
-                        (Brush)FindResource("AccentBrush"),
-                    HorizontalAlignment =
-                        HorizontalAlignment.Center
-                };
-
-            TextBlock hint =
-                new TextBlock
-                {
-                    Text = GetShortHint(vegetable),
-                    FontSize = 11,
-                    Foreground =
-                        (Brush)FindResource("SecondaryText"),
-                    HorizontalAlignment =
-                        HorizontalAlignment.Center,
-                    TextAlignment =
-                        TextAlignment.Center,
-                    TextWrapping =
-                        TextWrapping.Wrap,
-                    Margin =
-                        new Thickness(0, 5, 0, 0)
-                };
-
-            content.Children.Add(emoji);
-            content.Children.Add(name);
-            content.Children.Add(category);
-            content.Children.Add(hint);
-
-            card.Child = content;
-
-            card.MouseLeftButtonUp +=
-                (sender, e) =>
-                {
-                    ShowDetails(vegetable);
-                };
-
-            card.MouseEnter +=
-                (sender, e) =>
-                {
-                    card.BorderBrush =
-                        (Brush)FindResource("AccentBrush");
-                };
-
-            card.MouseLeave +=
-                (sender, e) =>
-                {
-                    card.BorderBrush =
-                        (Brush)FindResource("BorderBrush");
-                };
-
-            return card;
-        }
-
-
-        private string GetShortHint(
-            Vegetable vegetable)
-        {
-            if (vegetable.Category ==
-                "Leafy vegetables")
-            {
-                return "Cool • Moist";
-            }
-
-            if (vegetable.Category ==
-                "Root vegetables")
-            {
-                return "Loose soil";
-            }
-
-            if (vegetable.Category ==
-                "Alliums")
-            {
-                return "Sun • Drainage";
-            }
-
-            if (vegetable.Category ==
-                "Legumes")
-            {
-                return "Sun • Support";
-            }
-
-            if (vegetable.Category ==
-                "Fruit vegetables")
-            {
-                return "Warm • Sun";
-            }
-
-            return "Sun • Good soil";
-        }
-
-
-        private string GetSelectedCategory()
-        {
-            if (CategoryComboBox.SelectedItem
-                is ComboBoxItem item)
-            {
-                return item.Content?.ToString()
-                       ?? "All vegetables";
-            }
-
-            return "All vegetables";
         }
 
 
@@ -961,12 +103,344 @@ namespace GreenhouseMonitor
             object sender,
             SelectionChangedEventArgs e)
         {
-            if (!IsLoaded)
-                return;
-
             DisplayVegetables();
         }
 
+
+        // =========================================================
+        // VEGETABLE CARD
+        // =========================================================
+
+        private Border CreateVegetableCard(
+            Vegetable vegetable)
+        {
+            Border card = new Border
+            {
+                Width = 235,
+                Height = 285,
+                Margin = new Thickness(8),
+                Background =
+                    (Brush)FindResource("CardBackground"),
+                BorderBrush =
+                    (Brush)FindResource("BorderBrush"),
+                BorderThickness =
+                    new Thickness(1),
+                CornerRadius =
+                    new CornerRadius(16),
+                Cursor =
+                    Cursors.Hand
+            };
+
+
+            Grid cardGrid = new Grid();
+
+            cardGrid.RowDefinitions.Add(
+                new RowDefinition
+                {
+                    Height =
+                        new GridLength(135)
+                });
+
+            cardGrid.RowDefinitions.Add(
+                new RowDefinition
+                {
+                    Height =
+                        new GridLength(
+                            1,
+                            GridUnitType.Star)
+                });
+
+
+            // -----------------------------------------------------
+            // VISUAL AREA
+            // -----------------------------------------------------
+
+            Border visualArea = new Border
+            {
+                Background =
+                    (Brush)FindResource(
+                        "InputBackground"),
+
+                CornerRadius =
+                    new CornerRadius(
+                        15,
+                        15,
+                        0,
+                        0)
+            };
+
+
+            TextBlock emoji = new TextBlock
+            {
+                Text = vegetable.Emoji,
+                FontSize = 65,
+                HorizontalAlignment =
+                    HorizontalAlignment.Center,
+                VerticalAlignment =
+                    VerticalAlignment.Center
+            };
+
+
+            visualArea.Child = emoji;
+
+            Grid.SetRow(
+                visualArea,
+                0);
+
+            cardGrid.Children.Add(
+                visualArea);
+
+
+            // -----------------------------------------------------
+            // INFORMATION
+            // -----------------------------------------------------
+
+            StackPanel information =
+                new StackPanel
+                {
+                    Margin =
+                        new Thickness(
+                            15,
+                            12,
+                            15,
+                            12)
+                };
+
+
+            TextBlock name =
+                new TextBlock
+                {
+                    Text = vegetable.Name,
+                    FontSize = 18,
+                    FontWeight =
+                        FontWeights.Bold,
+                    Foreground =
+                        (Brush)FindResource(
+                            "AppForeground"),
+                    TextWrapping =
+                        TextWrapping.Wrap
+                };
+
+            information.Children.Add(name);
+
+
+            TextBlock category =
+                new TextBlock
+                {
+                    Text = vegetable.Category,
+                    FontSize = 12,
+                    Foreground =
+                        (Brush)FindResource(
+                            "AccentBrush"),
+                    Margin =
+                        new Thickness(
+                            0,
+                            3,
+                            0,
+                            8)
+                };
+
+            information.Children.Add(category);
+
+
+            TextBlock hint =
+                new TextBlock
+                {
+                    Text =
+                        GetShortHint(vegetable),
+                    FontSize = 12,
+                    Foreground =
+                        (Brush)FindResource(
+                            "SecondaryText"),
+                    TextWrapping =
+                        TextWrapping.Wrap
+                };
+
+            information.Children.Add(hint);
+
+
+            // -----------------------------------------------------
+            // VIEW DETAILS
+            // -----------------------------------------------------
+
+            Grid bottomRow =
+                new Grid
+                {
+                    Margin =
+                        new Thickness(
+                            0,
+                            10,
+                            0,
+                            0)
+                };
+
+
+            bottomRow.ColumnDefinitions.Add(
+                new ColumnDefinition
+                {
+                    Width =
+                        new GridLength(
+                            1,
+                            GridUnitType.Star)
+                });
+
+            bottomRow.ColumnDefinitions.Add(
+                new ColumnDefinition
+                {
+                    Width =
+                        GridLength.Auto
+                });
+
+
+            TextBlock viewText =
+                new TextBlock
+                {
+                    Text = "View details",
+                    FontSize = 12,
+                    FontWeight =
+                        FontWeights.SemiBold,
+                    Foreground =
+                        (Brush)FindResource(
+                            "AccentBrush"),
+                    VerticalAlignment =
+                        VerticalAlignment.Center
+                };
+
+            Grid.SetColumn(
+                viewText,
+                0);
+
+            bottomRow.Children.Add(
+                viewText);
+
+
+            TextBlock arrow =
+                new TextBlock
+                {
+                    Text = "→",
+                    FontSize = 18,
+                    FontWeight =
+                        FontWeights.Bold,
+                    Foreground =
+                        (Brush)FindResource(
+                            "AccentBrush"),
+                    VerticalAlignment =
+                        VerticalAlignment.Center
+                };
+
+            Grid.SetColumn(
+                arrow,
+                1);
+
+            bottomRow.Children.Add(
+                arrow);
+
+
+            information.Children.Add(
+                bottomRow);
+
+
+            Grid.SetRow(
+                information,
+                1);
+
+            cardGrid.Children.Add(
+                information);
+
+            card.Child = cardGrid;
+
+
+            // -----------------------------------------------------
+            // CLICK
+            // -----------------------------------------------------
+
+            card.MouseLeftButtonUp +=
+                (sender, e) =>
+                {
+                    ShowDetails(vegetable);
+                };
+
+
+            // -----------------------------------------------------
+            // HOVER
+            // -----------------------------------------------------
+
+            card.MouseEnter +=
+                (sender, e) =>
+                {
+                    card.BorderBrush =
+                        (Brush)FindResource(
+                            "AccentBrush");
+
+                    card.BorderThickness =
+                        new Thickness(2);
+
+                    card.RenderTransform =
+                        new ScaleTransform(
+                            1.02,
+                            1.02);
+
+                    card.RenderTransformOrigin =
+                        new Point(
+                            0.5,
+                            0.5);
+                };
+
+
+            card.MouseLeave +=
+                (sender, e) =>
+                {
+                    card.BorderBrush =
+                        (Brush)FindResource(
+                            "BorderBrush");
+
+                    card.BorderThickness =
+                        new Thickness(1);
+
+                    card.RenderTransform =
+                        new ScaleTransform(
+                            1,
+                            1);
+                };
+
+
+            return card;
+        }
+
+
+        // =========================================================
+        // SHORT CARD HINT
+        // =========================================================
+
+        private string GetShortHint(
+            Vegetable vegetable)
+        {
+            return vegetable.Category switch
+            {
+                "Leafy vegetables" =>
+                    "Cool • Moist",
+
+                "Root vegetables" =>
+                    "Loose soil",
+
+                "Alliums" =>
+                    "Sun • Drainage",
+
+                "Legumes" =>
+                    "Sun • Support",
+
+                "Fruit vegetables" =>
+                    "Warm • Sun",
+
+                _ =>
+                    "Sun • Good soil"
+            };
+        }
+
+
+        // =========================================================
+        // DETAILS
+        // =========================================================
 
         private void ShowDetails(
             Vegetable vegetable)
@@ -1018,45 +492,749 @@ namespace GreenhouseMonitor
         }
 
 
-        private class Vegetable
-        {
-            public string Name { get; }
-            public string Emoji { get; }
-            public string Category { get; }
-            public string Description { get; }
-            public string Watering { get; }
-            public string Light { get; }
-            public string Temperature { get; }
-            public string Soil { get; }
-            public string Problems { get; }
-            public string Tip { get; }
-            public string Fact { get; }
+        // =========================================================
+        // VEGETABLE DATA
+        // =========================================================
 
-            public Vegetable(
-                string name,
-                string emoji,
-                string category,
-                string description,
-                string watering,
-                string light,
-                string temperature,
-                string soil,
-                string problems,
-                string tip,
-                string fact)
+        private List<Vegetable> CreateVegetables()
+        {
+            return new List<Vegetable>
             {
-                Name = name;
-                Emoji = emoji;
-                Category = category;
-                Description = description;
-                Watering = watering;
-                Light = light;
-                Temperature = temperature;
-                Soil = soil;
-                Problems = problems;
-                Tip = tip;
-                Fact = fact;
-            }
+                new Vegetable
+                {
+                    Name = "Tomato",
+                    Emoji = "🍅",
+                    Category = "Fruit vegetables",
+                    Description = "A warm-season crop that produces fruit over a long growing period.",
+                    Watering = "Water deeply and regularly. Keep soil evenly moist without waterlogging.",
+                    Light = "Full sun, ideally 6–8 hours per day.",
+                    Temperature = "Best growth around 20–30°C.",
+                    Soil = "Rich, fertile, well-drained soil with plenty of organic matter.",
+                    Problems = "Late blight, early blight, aphids, whiteflies, blossom-end rot.",
+                    Tip = "Support plants with stakes or cages and remove lower leaves touching the soil.",
+                    Fact = "Tomatoes are botanically fruits, although they are commonly used as vegetables."
+                },
+
+                new Vegetable
+                {
+                    Name = "Cucumber",
+                    Emoji = "🥒",
+                    Category = "Fruit vegetables",
+                    Description = "A fast-growing warm-season vine that produces best with consistent moisture.",
+                    Watering = "Keep soil consistently moist, especially during flowering and fruit formation.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 21–30°C.",
+                    Soil = "Fertile, loose, well-drained soil rich in organic matter.",
+                    Problems = "Powdery mildew, downy mildew, cucumber beetles, aphids.",
+                    Tip = "Use a trellis to save space and keep fruits cleaner.",
+                    Fact = "Cucumbers contain a very high percentage of water."
+                },
+
+                new Vegetable
+                {
+                    Name = "Pepper",
+                    Emoji = "🌶️",
+                    Category = "Fruit vegetables",
+                    Description = "A warm-season crop available in sweet and hot varieties.",
+                    Watering = "Water regularly while avoiding constantly saturated soil.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 21–30°C.",
+                    Soil = "Warm, fertile, well-drained soil.",
+                    Problems = "Aphids, mites, blossom-end rot, fungal diseases.",
+                    Tip = "Do not plant peppers outdoors until the soil and nights are warm.",
+                    Fact = "Hot peppers get their heat mainly from capsaicin."
+                },
+
+                new Vegetable
+                {
+                    Name = "Eggplant",
+                    Emoji = "🍆",
+                    Category = "Fruit vegetables",
+                    Description = "A heat-loving plant that needs a long warm growing season.",
+                    Watering = "Water deeply and consistently.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 22–30°C.",
+                    Soil = "Fertile, warm, well-drained soil.",
+                    Problems = "Flea beetles, aphids, spider mites, fungal diseases.",
+                    Tip = "Harvest fruits while they are glossy and firm.",
+                    Fact = "Eggplant belongs to the same plant family as tomatoes and peppers."
+                },
+
+                new Vegetable
+                {
+                    Name = "Zucchini",
+                    Emoji = "🥒",
+                    Category = "Fruit vegetables",
+                    Description = "A productive summer squash that can produce many fruits from a single plant.",
+                    Watering = "Water deeply at the base when the soil begins to dry.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 18–30°C.",
+                    Soil = "Rich, fertile and well-drained.",
+                    Problems = "Powdery mildew, squash bugs, vine borers.",
+                    Tip = "Harvest young fruits frequently to encourage continued production.",
+                    Fact = "Zucchini is a type of summer squash."
+                },
+
+                new Vegetable
+                {
+                    Name = "Pumpkin",
+                    Emoji = "🎃",
+                    Category = "Fruit vegetables",
+                    Description = "A large trailing vine requiring significant space and nutrients.",
+                    Watering = "Deep watering is important during fruit development.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 18–30°C.",
+                    Soil = "Very fertile, rich soil with good drainage.",
+                    Problems = "Powdery mildew, squash bugs, vine borers.",
+                    Tip = "Give vines plenty of space or train them away from other crops.",
+                    Fact = "Pumpkins are botanically berries known as pepos."
+                },
+
+                new Vegetable
+                {
+                    Name = "Lettuce",
+                    Emoji = "🥬",
+                    Category = "Leafy vegetables",
+                    Description = "A cool-season leafy crop that grows quickly.",
+                    Watering = "Keep soil evenly moist.",
+                    Light = "Full sun in cool weather; partial shade during hot weather.",
+                    Temperature = "Best around 10–20°C.",
+                    Soil = "Loose, fertile soil with good moisture retention.",
+                    Problems = "Slugs, snails, aphids, bolting.",
+                    Tip = "Harvest outer leaves gradually instead of waiting for the entire plant.",
+                    Fact = "Lettuce was cultivated thousands of years ago."
+                },
+
+                new Vegetable
+                {
+                    Name = "Cabbage",
+                    Emoji = "🥬",
+                    Category = "Leafy vegetables",
+                    Description = "A cool-season crop that forms a dense head of leaves.",
+                    Watering = "Water regularly and deeply.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 13–21°C.",
+                    Soil = "Fertile, moisture-retentive but well-drained soil.",
+                    Problems = "Cabbage worms, aphids, slugs, snails.",
+                    Tip = "Check the undersides of leaves regularly for caterpillar eggs and larvae.",
+                    Fact = "Cabbage is closely related to broccoli, cauliflower and kale."
+                },
+
+                new Vegetable
+                {
+                    Name = "Broccoli",
+                    Emoji = "🥦",
+                    Category = "Leafy vegetables",
+                    Description = "A cool-season crop grown mainly for its flower head.",
+                    Watering = "Keep moisture consistent throughout growth.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 13–21°C.",
+                    Soil = "Fertile, rich and well-drained.",
+                    Problems = "Cabbage worms, aphids, flea beetles.",
+                    Tip = "Harvest the main head before the individual flowers open.",
+                    Fact = "The part we eat is actually a collection of unopened flower buds."
+                },
+
+                new Vegetable
+                {
+                    Name = "Cauliflower",
+                    Emoji = "🥦",
+                    Category = "Leafy vegetables",
+                    Description = "A cool-season crop that produces a compact edible flower head.",
+                    Watering = "Keep soil consistently moist.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 15–20°C.",
+                    Soil = "Rich, fertile, well-drained soil.",
+                    Problems = "Cabbage worms, aphids, clubroot.",
+                    Tip = "Avoid temperature extremes during head formation.",
+                    Fact = "Cauliflower can naturally occur in white, purple, orange and green forms."
+                },
+
+                new Vegetable
+                {
+                    Name = "Spinach",
+                    Emoji = "🌿",
+                    Category = "Leafy vegetables",
+                    Description = "A fast-growing leafy green that prefers cool weather.",
+                    Watering = "Keep soil consistently moist.",
+                    Light = "Full sun in cool weather; partial shade when hot.",
+                    Temperature = "Best around 10–20°C.",
+                    Soil = "Fertile soil rich in organic matter.",
+                    Problems = "Leaf miners, aphids, downy mildew, bolting.",
+                    Tip = "Harvest young leaves frequently for tender greens.",
+                    Fact = "Spinach is relatively high in iron and several vitamins."
+                },
+
+                new Vegetable
+                {
+                    Name = "Kale",
+                    Emoji = "🥬",
+                    Category = "Leafy vegetables",
+                    Description = "A hardy leafy green capable of tolerating cooler temperatures.",
+                    Watering = "Water when the upper soil begins to dry.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Best around 13–24°C.",
+                    Soil = "Fertile, well-drained soil.",
+                    Problems = "Cabbage worms, aphids, flea beetles.",
+                    Tip = "Harvest the lower leaves first and allow the center to continue growing.",
+                    Fact = "Cold weather can make kale leaves taste sweeter."
+                },
+
+                new Vegetable
+                {
+                    Name = "Swiss Chard",
+                    Emoji = "🥬",
+                    Category = "Leafy vegetables",
+                    Description = "A colorful leafy crop that can produce repeatedly over a long season.",
+                    Watering = "Keep soil moderately moist.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Best around 15–25°C.",
+                    Soil = "Fertile, moisture-retentive and well-drained.",
+                    Problems = "Leaf miners, aphids, fungal diseases.",
+                    Tip = "Harvest outer leaves while leaving the central growing point intact.",
+                    Fact = "Swiss chard belongs to the same species as beet."
+                },
+
+                new Vegetable
+                {
+                    Name = "Arugula",
+                    Emoji = "🌿",
+                    Category = "Leafy vegetables",
+                    Description = "A fast-growing leafy green with a peppery flavor.",
+                    Watering = "Keep soil evenly moist.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Best in cool weather.",
+                    Soil = "Loose, fertile soil.",
+                    Problems = "Flea beetles, aphids, bolting.",
+                    Tip = "Harvest young leaves for a milder flavor.",
+                    Fact = "Arugula has been eaten around the Mediterranean for centuries."
+                },
+
+                new Vegetable
+                {
+                    Name = "Carrot",
+                    Emoji = "🥕",
+                    Category = "Root vegetables",
+                    Description = "A root crop that requires loose soil for straight roots.",
+                    Watering = "Keep soil consistently moist during germination and early growth.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 15–21°C.",
+                    Soil = "Deep, loose, stone-free soil.",
+                    Problems = "Carrot fly, root diseases, forked roots.",
+                    Tip = "Thin seedlings early so roots have enough room to develop.",
+                    Fact = "Carrots were originally cultivated in colors including purple and yellow."
+                },
+
+                new Vegetable
+                {
+                    Name = "Beetroot",
+                    Emoji = "🫜",
+                    Category = "Root vegetables",
+                    Description = "A cool-season root crop grown for its edible swollen root and leaves.",
+                    Watering = "Keep soil evenly moist.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Best around 10–24°C.",
+                    Soil = "Loose, fertile soil without large stones.",
+                    Problems = "Leaf miners, aphids, fungal diseases.",
+                    Tip = "Do not allow the soil to dry completely during root formation.",
+                    Fact = "Beet leaves are edible and can be cooked like other leafy greens."
+                },
+
+                new Vegetable
+                {
+                    Name = "Radish",
+                    Emoji = "🌱",
+                    Category = "Root vegetables",
+                    Description = "One of the fastest-growing root vegetables.",
+                    Watering = "Keep soil evenly moist for tender roots.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Best around 10–20°C.",
+                    Soil = "Loose, light soil.",
+                    Problems = "Flea beetles, root maggots, bolting.",
+                    Tip = "Harvest promptly because mature roots can become woody.",
+                    Fact = "Some radish varieties mature in only a few weeks."
+                },
+
+                new Vegetable
+                {
+                    Name = "Turnip",
+                    Emoji = "🫜",
+                    Category = "Root vegetables",
+                    Description = "A cool-season root crop producing edible roots and greens.",
+                    Watering = "Water consistently.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 10–20°C.",
+                    Soil = "Loose, fertile and well-drained.",
+                    Problems = "Flea beetles, cabbage worms, root diseases.",
+                    Tip = "Harvest while roots are still young and tender.",
+                    Fact = "Turnip greens are also highly useful as a leafy vegetable."
+                },
+
+                new Vegetable
+                {
+                    Name = "Potato",
+                    Emoji = "🥔",
+                    Category = "Root vegetables",
+                    Description = "A cool-season tuber crop grown underground.",
+                    Watering = "Provide consistent moisture, especially during tuber formation.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 15–21°C.",
+                    Soil = "Loose, fertile, well-drained soil.",
+                    Problems = "Colorado potato beetles, late blight, early blight.",
+                    Tip = "Hill soil around developing plants to protect tubers from sunlight.",
+                    Fact = "The potato is a stem tuber rather than a true root."
+                },
+
+                new Vegetable
+                {
+                    Name = "Sweet Potato",
+                    Emoji = "🍠",
+                    Category = "Root vegetables",
+                    Description = "A warm-season crop producing nutritious underground storage roots.",
+                    Watering = "Water regularly while plants establish, then moderately.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 21–30°C.",
+                    Soil = "Loose, sandy or loamy soil.",
+                    Problems = "Weevils, fungal diseases, root rot.",
+                    Tip = "Avoid overly rich nitrogen fertilizer because it encourages leaves instead of roots.",
+                    Fact = "Sweet potato is not closely related to the common potato."
+                },
+
+                new Vegetable
+                {
+                    Name = "Onion",
+                    Emoji = "🧅",
+                    Category = "Alliums",
+                    Description = "A bulb-forming crop that can be grown from seed, sets or transplants.",
+                    Watering = "Keep moisture consistent while bulbs develop.",
+                    Light = "Full sun.",
+                    Temperature = "Depends on variety, generally cool during early growth.",
+                    Soil = "Loose, fertile, well-drained soil.",
+                    Problems = "Thrips, onion maggots, fungal diseases.",
+                    Tip = "Reduce watering as bulbs approach maturity and leaves begin falling.",
+                    Fact = "Onions have been cultivated for thousands of years."
+                },
+
+                new Vegetable
+                {
+                    Name = "Garlic",
+                    Emoji = "🧄",
+                    Category = "Alliums",
+                    Description = "A hardy bulb crop usually planted from individual cloves.",
+                    Watering = "Water during active growth but avoid waterlogged soil.",
+                    Light = "Full sun.",
+                    Temperature = "Prefers cool conditions during early development.",
+                    Soil = "Loose, fertile and very well-drained.",
+                    Problems = "Rust, fungal diseases, nematodes.",
+                    Tip = "Plant individual cloves with the pointed end facing upward.",
+                    Fact = "Garlic belongs to the same genus as onions and leeks."
+                },
+
+                new Vegetable
+                {
+                    Name = "Leek",
+                    Emoji = "🌱",
+                    Category = "Alliums",
+                    Description = "A long-season allium grown for its thick white and green stalk.",
+                    Watering = "Keep soil consistently moist.",
+                    Light = "Full sun.",
+                    Temperature = "Prefers cool to moderate conditions.",
+                    Soil = "Deep, fertile, well-drained soil.",
+                    Problems = "Thrips, leek moth, fungal diseases.",
+                    Tip = "Gradually mound soil around the base to increase the white portion.",
+                    Fact = "Leeks are closely related to onions and garlic."
+                },
+
+                new Vegetable
+                {
+                    Name = "Pea",
+                    Emoji = "🫛",
+                    Category = "Legumes",
+                    Description = "A cool-season legume that grows quickly in suitable conditions.",
+                    Watering = "Keep soil evenly moist during flowering and pod development.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 13–20°C.",
+                    Soil = "Fertile, well-drained soil.",
+                    Problems = "Powdery mildew, aphids, pea moth.",
+                    Tip = "Provide support for climbing varieties.",
+                    Fact = "Peas are legumes and can contribute nitrogen to the soil."
+                },
+
+                new Vegetable
+                {
+                    Name = "Green Bean",
+                    Emoji = "🫘",
+                    Category = "Legumes",
+                    Description = "A productive warm-season crop available as bush or climbing varieties.",
+                    Watering = "Water consistently during flowering and pod development.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 18–30°C.",
+                    Soil = "Fertile, well-drained soil.",
+                    Problems = "Bean beetles, aphids, rust, fungal diseases.",
+                    Tip = "Pick pods regularly to encourage more production.",
+                    Fact = "Green beans are harvested while their pods are still young."
+                },
+
+                new Vegetable
+                {
+                    Name = "Lentil",
+                    Emoji = "🫘",
+                    Category = "Legumes",
+                    Description = "A cool-season legume grown mainly for its edible seeds.",
+                    Watering = "Moderate watering; avoid waterlogged soil.",
+                    Light = "Full sun.",
+                    Temperature = "Prefers cool to moderate conditions.",
+                    Soil = "Well-drained soil with moderate fertility.",
+                    Problems = "Aphids, fungal diseases, weeds.",
+                    Tip = "Avoid excessive nitrogen because lentils can fix their own nitrogen.",
+                    Fact = "Lentils are among the oldest cultivated crops."
+                },
+
+                new Vegetable
+                {
+                    Name = "Corn",
+                    Emoji = "🌽",
+                    Category = "Other",
+                    Description = "A tall warm-season grass grown for its sweet or grain-producing ears.",
+                    Watering = "Needs reliable moisture, especially around flowering and ear development.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 18–32°C.",
+                    Soil = "Deep, fertile, nutrient-rich soil.",
+                    Problems = "Corn earworm, stink bugs, fungal diseases.",
+                    Tip = "Plant in blocks rather than a single row to improve pollination.",
+                    Fact = "Corn is wind-pollinated and each silk connects to a potential kernel."
+                },
+
+                new Vegetable
+                {
+                    Name = "Celery",
+                    Emoji = "🌿",
+                    Category = "Other",
+                    Description = "A moisture-loving crop grown for its crisp stalks.",
+                    Watering = "Requires consistently moist soil.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Prefers cool conditions.",
+                    Soil = "Rich, fertile soil with high moisture retention.",
+                    Problems = "Leaf miners, aphids, fungal diseases.",
+                    Tip = "Do not allow celery to dry out.",
+                    Fact = "Celery is mostly water by weight."
+                },
+
+                new Vegetable
+                {
+                    Name = "Parsley",
+                    Emoji = "🌿",
+                    Category = "Other",
+                    Description = "A hardy herb grown for its aromatic leaves.",
+                    Watering = "Water when the soil surface begins to dry.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Prefers moderate temperatures.",
+                    Soil = "Fertile, well-drained soil.",
+                    Problems = "Aphids, carrot fly, fungal diseases.",
+                    Tip = "Harvest outer stems first and allow the center to continue growing.",
+                    Fact = "Parsley is a member of the carrot family."
+                },
+
+                new Vegetable
+                {
+                    Name = "Dill",
+                    Emoji = "🌿",
+                    Category = "Other",
+                    Description = "A fast-growing aromatic herb commonly used fresh or dried.",
+                    Watering = "Moderate and consistent watering.",
+                    Light = "Full sun.",
+                    Temperature = "Prefers cool to moderate conditions.",
+                    Soil = "Well-drained soil.",
+                    Problems = "Aphids, caterpillars, fungal diseases.",
+                    Tip = "Direct sowing works well because dill develops a long taproot.",
+                    Fact = "Dill flowers are attractive to many beneficial insects."
+                },
+
+                new Vegetable
+                {
+                    Name = "Basil",
+                    Emoji = "🌿",
+                    Category = "Other",
+                    Description = "A warm-season herb with strongly aromatic leaves.",
+                    Watering = "Water when the upper soil begins to dry.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 20–30°C.",
+                    Soil = "Fertile, well-drained soil.",
+                    Problems = "Aphids, whiteflies, fungal diseases.",
+                    Tip = "Pinch flower buds to encourage continued leaf production.",
+                    Fact = "Basil belongs to the mint family."
+                },
+
+                new Vegetable
+                {
+                    Name = "Coriander",
+                    Emoji = "🌿",
+                    Category = "Other",
+                    Description = "A cool-season herb grown for both leaves and seeds.",
+                    Watering = "Keep soil moderately moist.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Prefers cool to moderate conditions.",
+                    Soil = "Loose, well-drained soil.",
+                    Problems = "Aphids, powdery mildew, bolting.",
+                    Tip = "Sow repeatedly for a continuous supply because plants bolt quickly in heat.",
+                    Fact = "The leaves and dried seeds of coriander have different flavors."
+                },
+
+                new Vegetable
+                {
+                    Name = "Fennel",
+                    Emoji = "🌿",
+                    Category = "Other",
+                    Description = "An aromatic plant grown for its leaves, seeds or swollen bulb-like base.",
+                    Watering = "Moderate and consistent watering.",
+                    Light = "Full sun.",
+                    Temperature = "Prefers moderate temperatures.",
+                    Soil = "Fertile, well-drained soil.",
+                    Problems = "Aphids, fungal diseases.",
+                    Tip = "Give plants plenty of space because fennel can become large.",
+                    Fact = "Fennel has a distinctive licorice-like aroma."
+                },
+
+                new Vegetable
+                {
+                    Name = "Turnip Greens",
+                    Emoji = "🌿",
+                    Category = "Leafy vegetables",
+                    Description = "Tender leaves harvested from turnip plants.",
+                    Watering = "Keep soil evenly moist.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Prefers cool conditions.",
+                    Soil = "Fertile, loose soil.",
+                    Problems = "Flea beetles, aphids, cabbage worms.",
+                    Tip = "Harvest young leaves for the best texture.",
+                    Fact = "Turnip greens are often harvested before the roots fully mature."
+                },
+
+                new Vegetable
+                {
+                    Name = "Mustard Greens",
+                    Emoji = "🌿",
+                    Category = "Leafy vegetables",
+                    Description = "Fast-growing leafy greens with a spicy flavor.",
+                    Watering = "Keep soil evenly moist.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Best in cool weather.",
+                    Soil = "Fertile, well-drained soil.",
+                    Problems = "Flea beetles, aphids, cabbage worms.",
+                    Tip = "Harvest young leaves frequently.",
+                    Fact = "Mustard greens belong to the same family as cabbage and broccoli."
+                },
+
+                new Vegetable
+                {
+                    Name = "Pak Choi",
+                    Emoji = "🥬",
+                    Category = "Leafy vegetables",
+                    Description = "A fast-growing Asian leafy vegetable with crisp stalks.",
+                    Watering = "Keep soil consistently moist.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Best around 15–22°C.",
+                    Soil = "Rich, fertile and well-drained.",
+                    Problems = "Flea beetles, cabbage worms, slugs.",
+                    Tip = "Grow during cooler periods to reduce bolting.",
+                    Fact = "Pak choi is also known as bok choy."
+                },
+
+                new Vegetable
+                {
+                    Name = "Brussels Sprouts",
+                    Emoji = "🥬",
+                    Category = "Leafy vegetables",
+                    Description = "A long-season brassica producing many small cabbage-like heads along a tall stem.",
+                    Watering = "Keep soil evenly moist.",
+                    Light = "Full sun.",
+                    Temperature = "Prefers cool weather.",
+                    Soil = "Fertile, firm but well-drained soil.",
+                    Problems = "Cabbage worms, aphids, clubroot.",
+                    Tip = "Remove lower leaves as sprouts develop to improve airflow.",
+                    Fact = "Brussels sprouts develop along the main stem rather than forming one large head."
+                },
+
+                new Vegetable
+                {
+                    Name = "Kohlrabi",
+                    Emoji = "🥬",
+                    Category = "Root vegetables",
+                    Description = "A fast-growing brassica producing a swollen edible stem.",
+                    Watering = "Keep moisture consistent.",
+                    Light = "Full sun.",
+                    Temperature = "Best in cool weather.",
+                    Soil = "Fertile, loose and well-drained.",
+                    Problems = "Flea beetles, cabbage worms, aphids.",
+                    Tip = "Harvest when the swollen stem is still young and tender.",
+                    Fact = "The edible part of kohlrabi is technically a swollen stem."
+                },
+
+                new Vegetable
+                {
+                    Name = "Parsnip",
+                    Emoji = "🥕",
+                    Category = "Root vegetables",
+                    Description = "A long-season root vegetable with a sweet flavor that develops in cool weather.",
+                    Watering = "Keep soil moist during germination and early growth.",
+                    Light = "Full sun.",
+                    Temperature = "Prefers cool conditions.",
+                    Soil = "Deep, loose, stone-free soil.",
+                    Problems = "Carrot fly, root diseases, weeds.",
+                    Tip = "Germination can be slow, so keep the seedbed moist.",
+                    Fact = "Parsnips can become sweeter after exposure to cold temperatures."
+                },
+
+                new Vegetable
+                {
+                    Name = "Rutabaga",
+                    Emoji = "🫜",
+                    Category = "Root vegetables",
+                    Description = "A cool-season root crop related to turnips.",
+                    Watering = "Keep soil evenly moist.",
+                    Light = "Full sun.",
+                    Temperature = "Prefers cool weather.",
+                    Soil = "Loose, fertile and well-drained.",
+                    Problems = "Flea beetles, cabbage worms, root diseases.",
+                    Tip = "Harvest before roots become excessively large and woody.",
+                    Fact = "Rutabaga is sometimes called Swedish turnip."
+                },
+
+                new Vegetable
+                {
+                    Name = "Daikon",
+                    Emoji = "🥕",
+                    Category = "Root vegetables",
+                    Description = "A long white radish commonly used in Asian cuisine.",
+                    Watering = "Maintain consistent moisture.",
+                    Light = "Full sun.",
+                    Temperature = "Best in cool weather.",
+                    Soil = "Deep, loose, stone-free soil.",
+                    Problems = "Flea beetles, root maggots, bolting.",
+                    Tip = "Deep soil helps daikon develop long straight roots.",
+                    Fact = "Some daikon varieties can grow very large."
+                },
+
+                new Vegetable
+                {
+                    Name = "Chickpea",
+                    Emoji = "🫘",
+                    Category = "Legumes",
+                    Description = "A drought-tolerant legume grown for its edible seeds.",
+                    Watering = "Moderate watering; avoid excessive moisture.",
+                    Light = "Full sun.",
+                    Temperature = "Prefers moderate temperatures.",
+                    Soil = "Well-drained soil.",
+                    Problems = "Aphids, fungal diseases, pod borers.",
+                    Tip = "Good drainage is especially important for chickpeas.",
+                    Fact = "Chickpeas are also called garbanzo beans."
+                },
+
+                new Vegetable
+                {
+                    Name = "Soybean",
+                    Emoji = "🫘",
+                    Category = "Legumes",
+                    Description = "A warm-season legume grown for its protein-rich seeds.",
+                    Watering = "Regular moisture during flowering and pod development.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 20–30°C.",
+                    Soil = "Fertile, well-drained soil.",
+                    Problems = "Bean beetles, aphids, fungal diseases.",
+                    Tip = "Avoid waterlogged soil.",
+                    Fact = "Soybeans are used to make many foods including tofu and soy milk."
+                },
+
+                new Vegetable
+                {
+                    Name = "Okra",
+                    Emoji = "🌱",
+                    Category = "Fruit vegetables",
+                    Description = "A heat-loving crop producing edible green pods.",
+                    Watering = "Water regularly during establishment and pod formation.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 24–32°C.",
+                    Soil = "Warm, fertile, well-drained soil.",
+                    Problems = "Aphids, spider mites, fungal diseases.",
+                    Tip = "Harvest pods while young because they become fibrous quickly.",
+                    Fact = "Okra belongs to the same botanical family as hibiscus."
+                },
+
+                new Vegetable
+                {
+                    Name = "Melon",
+                    Emoji = "🍈",
+                    Category = "Fruit vegetables",
+                    Description = "A warm-season vine crop producing sweet fruits.",
+                    Watering = "Water deeply and consistently while fruits develop.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 21–30°C.",
+                    Soil = "Warm, fertile, well-drained soil.",
+                    Problems = "Powdery mildew, aphids, spider mites.",
+                    Tip = "Reduce watering slightly as fruits approach full maturity.",
+                    Fact = "Melons belong to the cucumber family."
+                },
+
+                new Vegetable
+                {
+                    Name = "Watermelon",
+                    Emoji = "🍉",
+                    Category = "Fruit vegetables",
+                    Description = "A heat-loving trailing vine producing large juicy fruits.",
+                    Watering = "Needs regular deep watering during growth and fruit development.",
+                    Light = "Full sun.",
+                    Temperature = "Best around 24–32°C.",
+                    Soil = "Warm, fertile, sandy or loamy soil.",
+                    Problems = "Aphids, spider mites, powdery mildew.",
+                    Tip = "Give vines plenty of room to spread.",
+                    Fact = "Watermelon is botanically classified as a type of berry called a pepo."
+                },
+
+                new Vegetable
+                {
+                    Name = "Artichoke",
+                    Emoji = "🌿",
+                    Category = "Other",
+                    Description = "A perennial vegetable grown for its immature flower buds.",
+                    Watering = "Water regularly during active growth.",
+                    Light = "Full sun.",
+                    Temperature = "Prefers mild temperatures.",
+                    Soil = "Deep, fertile and well-drained.",
+                    Problems = "Aphids, slugs, fungal diseases.",
+                    Tip = "Allow plenty of space because mature plants can become large.",
+                    Fact = "The edible artichoke is actually an unopened flower bud."
+                },
+
+                new Vegetable
+                {
+                    Name = "Asparagus",
+                    Emoji = "🌱",
+                    Category = "Other",
+                    Description = "A long-lived perennial vegetable producing edible young shoots.",
+                    Watering = "Keep soil moderately moist, especially during establishment.",
+                    Light = "Full sun.",
+                    Temperature = "Prefers moderate temperatures.",
+                    Soil = "Deep, fertile, very well-drained soil.",
+                    Problems = "Asparagus beetles, rust, root diseases.",
+                    Tip = "Prepare the soil carefully because an asparagus bed can remain productive for many years.",
+                    Fact = "A well-established asparagus bed can produce for decades."
+                },
+
+                new Vegetable
+                {
+                    Name = "Horseradish",
+                    Emoji = "🌿",
+                    Category = "Root vegetables",
+                    Description = "A hardy perennial grown mainly for its pungent root.",
+                    Watering = "Moderate watering once established.",
+                    Light = "Full sun to partial shade.",
+                    Temperature = "Very hardy and tolerant of cool weather.",
+                    Soil = "Deep, loose and well-drained soil.",
+                    Problems = "Leaf diseases, flea beetles.",
+                    Tip = "Plant it where spreading roots will not become a problem.",
+                    Fact = "The root's strong flavor develops after the root is cut or grated."
+                }
+            };
         }
     }
 }
