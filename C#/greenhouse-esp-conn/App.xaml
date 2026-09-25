@@ -5,6 +5,10 @@
 
     <Application.Resources>
 
+        <!-- ========================= -->
+        <!-- THEME COLORS -->
+        <!-- ========================= -->
+
         <SolidColorBrush x:Key="AppBackground"
                          Color="#F0F7F2"/>
 
@@ -25,6 +29,367 @@
 
         <SolidColorBrush x:Key="AccentBrush"
                          Color="#2E8B57"/>
+
+        <SolidColorBrush x:Key="ControlHover"
+                         Color="#EBF3ED"/>
+
+
+        <!-- ========================= -->
+        <!-- TEXTBOX -->
+        <!-- ========================= -->
+
+        <Style TargetType="{x:Type TextBox}">
+
+            <Setter Property="Background"
+                    Value="{DynamicResource InputBackground}"/>
+
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AppForeground}"/>
+
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource BorderBrush}"/>
+
+            <Setter Property="CaretBrush"
+                    Value="{DynamicResource AppForeground}"/>
+
+            <Setter Property="FontSize"
+                    Value="15"/>
+
+            <Setter Property="Padding"
+                    Value="10,5"/>
+
+            <Setter Property="BorderThickness"
+                    Value="1"/>
+
+            <Setter Property="VerticalContentAlignment"
+                    Value="Center"/>
+
+        </Style>
+
+
+        <!-- ========================= -->
+        <!-- COMBOBOX -->
+        <!-- ========================= -->
+
+        <Style TargetType="{x:Type ComboBox}">
+
+            <Setter Property="Background"
+                    Value="{DynamicResource InputBackground}"/>
+
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AppForeground}"/>
+
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource BorderBrush}"/>
+
+            <Setter Property="BorderThickness"
+                    Value="1"/>
+
+            <Setter Property="FontSize"
+                    Value="15"/>
+
+            <Setter Property="Padding"
+                    Value="10,5"/>
+
+            <Setter Property="VerticalContentAlignment"
+                    Value="Center"/>
+
+            <Setter Property="Template">
+
+                <Setter.Value>
+
+                    <ControlTemplate TargetType="{x:Type ComboBox}">
+
+                        <Grid>
+
+                            <!-- MAIN COMBOBOX BOX -->
+
+                            <Border
+                                x:Name="ComboBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+
+                                <Grid>
+
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="40"/>
+                                    </Grid.ColumnDefinitions>
+
+
+                                    <!-- SELECTED TEXT -->
+
+                                    <ContentPresenter
+                                        Grid.Column="0"
+                                        Margin="10,0,5,0"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Left"
+                                        Content="{TemplateBinding SelectionBoxItem}"
+                                        ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                        TextElement.Foreground="{TemplateBinding Foreground}"
+                                        TextElement.FontSize="{TemplateBinding FontSize}"/>
+
+
+                                    <!-- ARROW -->
+
+                                    <ToggleButton
+                                        Grid.Column="1"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Focusable="False"
+                                        IsChecked="{Binding IsDropDownOpen,
+                                            RelativeSource={RelativeSource TemplatedParent}}">
+
+                                        <TextBlock
+                                            Text="▼"
+                                            FontSize="11"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource AppForeground}"/>
+
+                                    </ToggleButton>
+
+                                </Grid>
+
+                            </Border>
+
+
+                            <!-- DROPDOWN -->
+
+                            <Popup
+                                x:Name="Popup"
+                                Placement="Bottom"
+                                PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                IsOpen="{TemplateBinding IsDropDownOpen}"
+                                AllowsTransparency="True"
+                                Focusable="False"
+                                PopupAnimation="Slide">
+
+                                <Border
+                                    MinWidth="{Binding ActualWidth,
+                                        RelativeSource={RelativeSource TemplatedParent}}"
+                                    Background="{DynamicResource InputBackground}"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Margin="0,3,0,0">
+
+                                    <ScrollViewer
+                                        MaxHeight="300"
+                                        VerticalScrollBarVisibility="Auto">
+
+                                        <ItemsPresenter
+                                            KeyboardNavigation.DirectionalNavigation="Contained"/>
+
+                                    </ScrollViewer>
+
+                                </Border>
+
+                            </Popup>
+
+                        </Grid>
+
+                    </ControlTemplate>
+
+                </Setter.Value>
+
+            </Setter>
+
+        </Style>
+
+
+        <!-- ========================= -->
+        <!-- COMBOBOX ITEM -->
+        <!-- ========================= -->
+
+        <Style TargetType="{x:Type ComboBoxItem}">
+
+            <Setter Property="Background"
+                    Value="{DynamicResource InputBackground}"/>
+
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AppForeground}"/>
+
+            <Setter Property="FontSize"
+                    Value="15"/>
+
+            <Setter Property="Padding"
+                    Value="12,10"/>
+
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Stretch"/>
+
+            <Setter Property="Template">
+
+                <Setter.Value>
+
+                    <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+
+                        <Border
+                            x:Name="ItemBorder"
+                            Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}">
+
+                            <ContentPresenter
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                TextElement.Foreground="{TemplateBinding Foreground}"
+                                TextElement.FontSize="{TemplateBinding FontSize}"/>
+
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <!-- HOVER -->
+
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+
+                                <Setter
+                                    TargetName="ItemBorder"
+                                    Property="Background"
+                                    Value="{DynamicResource ControlHover}"/>
+
+                            </Trigger>
+
+
+                            <!-- SELECTED -->
+
+                            <Trigger Property="IsSelected"
+                                     Value="True">
+
+                                <Setter
+                                    TargetName="ItemBorder"
+                                    Property="Background"
+                                    Value="{DynamicResource AccentBrush}"/>
+
+                                <Setter
+                                    Property="Foreground"
+                                    Value="White"/>
+
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+
+                    </ControlTemplate>
+
+                </Setter.Value>
+
+            </Setter>
+
+        </Style>
+
+
+        <!-- ========================= -->
+        <!-- BUTTON -->
+        <!-- ========================= -->
+
+        <Style TargetType="{x:Type Button}">
+
+            <Setter Property="Background"
+                    Value="{DynamicResource AccentBrush}"/>
+
+            <Setter Property="Foreground"
+                    Value="White"/>
+
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource AccentBrush}"/>
+
+            <Setter Property="FontSize"
+                    Value="15"/>
+
+            <Setter Property="Padding"
+                    Value="15,8"/>
+
+            <Setter Property="Cursor"
+                    Value="Hand"/>
+
+        </Style>
+
+
+        <!-- ========================= -->
+        <!-- CHECKBOX -->
+        <!-- ========================= -->
+
+        <Style TargetType="{x:Type CheckBox}">
+
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AppForeground}"/>
+
+            <Setter Property="FontSize"
+                    Value="15"/>
+
+        </Style>
+
+
+        <!-- ========================= -->
+        <!-- RADIO BUTTON -->
+        <!-- ========================= -->
+
+        <Style TargetType="{x:Type RadioButton}">
+
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AppForeground}"/>
+
+            <Setter Property="FontSize"
+                    Value="15"/>
+
+        </Style>
+
+
+        <!-- ========================= -->
+        <!-- LABEL -->
+        <!-- ========================= -->
+
+        <Style TargetType="{x:Type Label}">
+
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AppForeground}"/>
+
+            <Setter Property="FontSize"
+                    Value="15"/>
+
+        </Style>
+
+
+        <!-- ========================= -->
+        <!-- LISTBOX -->
+        <!-- ========================= -->
+
+        <Style TargetType="{x:Type ListBox}">
+
+            <Setter Property="Background"
+                    Value="{DynamicResource CardBackground}"/>
+
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AppForeground}"/>
+
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource BorderBrush}"/>
+
+        </Style>
+
+
+        <!-- ========================= -->
+        <!-- LISTBOX ITEM -->
+        <!-- ========================= -->
+
+        <Style TargetType="{x:Type ListBoxItem}">
+
+            <Setter Property="Background"
+                    Value="Transparent"/>
+
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AppForeground}"/>
+
+            <Setter Property="FontSize"
+                    Value="15"/>
+
+        </Style>
 
     </Application.Resources>
 

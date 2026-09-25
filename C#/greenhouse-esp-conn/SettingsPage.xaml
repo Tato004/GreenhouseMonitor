@@ -3,154 +3,393 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Background="{DynamicResource AppBackground}">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer
+        VerticalScrollBarVisibility="Auto"
+        HorizontalScrollBarVisibility="Auto">
 
-        <StackPanel Margin="40"
-                    MaxWidth="850"
-                    HorizontalAlignment="Center">
+        <StackPanel
+            Margin="40"
+            MaxWidth="850"
+            HorizontalAlignment="Center">
 
-            <TextBlock Text="⚙ Settings"
-                       FontSize="32"
-                       FontWeight="Bold"
-                       Foreground="{DynamicResource AppForeground}"
-                       Margin="0,0,0,30"/>
+            <!-- TITLE -->
+            <TextBlock
+                Text="⚙ Settings"
+                FontSize="32"
+                FontWeight="Bold"
+                Foreground="{DynamicResource AppForeground}"
+                Margin="0,0,0,30"/>
 
-            <Border Background="{DynamicResource CardBackground}"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="25"
-                    Margin="0,0,0,20">
+
+            <!-- ========================= -->
+            <!-- APPEARANCE -->
+            <!-- ========================= -->
+
+            <Border
+                Background="{DynamicResource CardBackground}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="25"
+                Margin="0,0,0,20">
 
                 <StackPanel>
 
-                    <TextBlock Text="Appearance"
-                               FontSize="22"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource AppForeground}"
-                               Margin="0,0,0,18"/>
+                    <TextBlock
+                        Text="Appearance"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource AppForeground}"
+                        Margin="0,0,0,18"/>
 
-                    <TextBlock Text="Theme"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource AppForeground}"
-                               Margin="0,0,0,8"/>
+                    <TextBlock
+                        Text="Theme"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource AppForeground}"
+                        Margin="0,0,0,8"/>
 
-                    <ComboBox x:Name="ThemeComboBox"
-                              Height="30"
-                              SelectionChanged="ThemeComboBox_SelectionChanged">
+                    <ComboBox
+                        x:Name="ThemeComboBox"
+                        Height="48"
+                        FontSize="15"
+                        VerticalContentAlignment="Center"
+                        Background="{DynamicResource InputBackground}"
+                        Foreground="{DynamicResource AppForeground}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        SelectionChanged="ThemeComboBox_SelectionChanged">
+
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem">
+
+                                <Setter
+                                    Property="Foreground"
+                                    Value="{DynamicResource AppForeground}"/>
+
+                                <Setter
+                                    Property="Background"
+                                    Value="{DynamicResource InputBackground}"/>
+
+                                <Setter
+                                    Property="FontSize"
+                                    Value="15"/>
+
+                                <Setter
+                                    Property="Padding"
+                                    Value="12,10"/>
+
+                                <Style.Triggers>
+
+                                    <Trigger Property="IsMouseOver"
+                                             Value="True">
+
+                                        <Setter
+                                            Property="Background"
+                                            Value="{DynamicResource BorderBrush}"/>
+
+                                    </Trigger>
+
+                                    <Trigger Property="IsSelected"
+                                             Value="True">
+
+                                        <Setter
+                                            Property="Background"
+                                            Value="{DynamicResource AccentBrush}"/>
+
+                                        <Setter
+                                            Property="Foreground"
+                                            Value="White"/>
+
+                                    </Trigger>
+
+                                </Style.Triggers>
+
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+
                         <ComboBoxItem Content="Light"/>
                         <ComboBoxItem Content="Dark"/>
+
                     </ComboBox>
 
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource CardBackground}"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="25"
-                    Margin="0,0,0,20">
+
+            <!-- ========================= -->
+            <!-- SENSOR SETTINGS -->
+            <!-- ========================= -->
+
+            <Border
+                Background="{DynamicResource CardBackground}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="25"
+                Margin="0,0,0,20">
 
                 <StackPanel>
 
-                    <TextBlock Text="Sensor Settings"
-                               FontSize="22"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource AppForeground}"
-                               Margin="0,0,0,18"/>
+                    <TextBlock
+                        Text="Sensor Settings"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource AppForeground}"
+                        Margin="0,0,0,18"/>
 
-                    <TextBlock Text="Sensor update interval"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource AppForeground}"
-                               Margin="0,0,0,8"/>
+                    <TextBlock
+                        Text="Sensor update interval"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource AppForeground}"
+                        Margin="0,0,0,8"/>
 
-                    <ComboBox x:Name="IntervalComboBox"
-                              Height="30">
+                    <ComboBox
+                        x:Name="IntervalComboBox"
+                        Height="48"
+                        FontSize="15"
+                        VerticalContentAlignment="Center"
+                        Background="{DynamicResource InputBackground}"
+                        Foreground="{DynamicResource AppForeground}"
+                        BorderBrush="{DynamicResource BorderBrush}">
+
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem">
+
+                                <Setter
+                                    Property="Foreground"
+                                    Value="{DynamicResource AppForeground}"/>
+
+                                <Setter
+                                    Property="Background"
+                                    Value="{DynamicResource InputBackground}"/>
+
+                                <Setter
+                                    Property="FontSize"
+                                    Value="15"/>
+
+                                <Setter
+                                    Property="Padding"
+                                    Value="12,10"/>
+
+                                <Style.Triggers>
+
+                                    <Trigger Property="IsMouseOver"
+                                             Value="True">
+
+                                        <Setter
+                                            Property="Background"
+                                            Value="{DynamicResource BorderBrush}"/>
+
+                                    </Trigger>
+
+                                    <Trigger Property="IsSelected"
+                                             Value="True">
+
+                                        <Setter
+                                            Property="Background"
+                                            Value="{DynamicResource AccentBrush}"/>
+
+                                        <Setter
+                                            Property="Foreground"
+                                            Value="White"/>
+
+                                    </Trigger>
+
+                                </Style.Triggers>
+
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+
                         <ComboBoxItem Content="1 second" Tag="1000"/>
                         <ComboBoxItem Content="2 seconds" Tag="2000"/>
                         <ComboBoxItem Content="5 seconds" Tag="5000"/>
                         <ComboBoxItem Content="10 seconds" Tag="10000"/>
+
                     </ComboBox>
 
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource CardBackground}"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="25"
-                    Margin="0,0,0,20">
+
+            <!-- ========================= -->
+            <!-- CONNECTION -->
+            <!-- ========================= -->
+
+            <Border
+                Background="{DynamicResource CardBackground}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="25"
+                Margin="0,0,0,20">
 
                 <StackPanel>
 
-                    <TextBlock Text="Connection"
-                               FontSize="22"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource AppForeground}"
-                               Margin="0,0,0,18"/>
+                    <TextBlock
+                        Text="Connection"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource AppForeground}"
+                        Margin="0,0,0,18"/>
 
-                    <TextBlock Text="Default connection mode"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource AppForeground}"
-                               Margin="0,0,0,8"/>
 
-                    <ComboBox x:Name="ConnectionModeComboBox"
-                              Height="30"
-                              Margin="0,0,0,15">
+                    <TextBlock
+                        Text="Default connection mode"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource AppForeground}"
+                        Margin="0,0,0,8"/>
+
+                    <ComboBox
+                        x:Name="ConnectionModeComboBox"
+                        Height="48"
+                        FontSize="15"
+                        VerticalContentAlignment="Center"
+                        Margin="0,0,0,18"
+                        Background="{DynamicResource InputBackground}"
+                        Foreground="{DynamicResource AppForeground}"
+                        BorderBrush="{DynamicResource BorderBrush}">
+
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem">
+
+                                <Setter
+                                    Property="Foreground"
+                                    Value="{DynamicResource AppForeground}"/>
+
+                                <Setter
+                                    Property="Background"
+                                    Value="{DynamicResource InputBackground}"/>
+
+                                <Setter
+                                    Property="FontSize"
+                                    Value="15"/>
+
+                                <Setter
+                                    Property="Padding"
+                                    Value="12,10"/>
+
+                                <Style.Triggers>
+
+                                    <Trigger Property="IsMouseOver"
+                                             Value="True">
+
+                                        <Setter
+                                            Property="Background"
+                                            Value="{DynamicResource BorderBrush}"/>
+
+                                    </Trigger>
+
+                                    <Trigger Property="IsSelected"
+                                             Value="True">
+
+                                        <Setter
+                                            Property="Background"
+                                            Value="{DynamicResource AccentBrush}"/>
+
+                                        <Setter
+                                            Property="Foreground"
+                                            Value="White"/>
+
+                                    </Trigger>
+
+                                </Style.Triggers>
+
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+
                         <ComboBoxItem Content="Simulation"/>
                         <ComboBoxItem Content="WiFi"/>
                         <ComboBoxItem Content="USB"/>
+
                     </ComboBox>
 
-                    <TextBlock Text="ESP32 IP Address"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource AppForeground}"
-                               Margin="0,0,0,8"/>
 
-                    <TextBox x:Name="IpAddressTextBox"
-                             Height="38"
-                             Padding="8"
-                             Margin="0,0,0,15"/>
+                    <!-- IP ADDRESS -->
 
-                    <TextBlock Text="COM Port"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource AppForeground}"
-                               Margin="0,0,0,8"/>
+                    <TextBlock
+                        Text="ESP32 IP Address"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource AppForeground}"
+                        Margin="0,0,0,8"/>
 
-                    <TextBox x:Name="ComPortTextBox"
-                             Height="38"
-                             Padding="8"/>
+                    <TextBox
+                        x:Name="IpAddressTextBox"
+                        Height="44"
+                        Padding="12,0"
+                        FontSize="15"
+                        VerticalContentAlignment="Center"
+                        Margin="0,0,0,18"
+                        Background="{DynamicResource InputBackground}"
+                        Foreground="{DynamicResource AppForeground}"
+                        BorderBrush="{DynamicResource BorderBrush}"/>
+
+
+                    <!-- COM PORT -->
+
+                    <TextBlock
+                        Text="COM Port"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource AppForeground}"
+                        Margin="0,0,0,8"/>
+
+                    <TextBox
+                        x:Name="ComPortTextBox"
+                        Height="44"
+                        Padding="12,0"
+                        FontSize="15"
+                        VerticalContentAlignment="Center"
+                        Background="{DynamicResource InputBackground}"
+                        Foreground="{DynamicResource AppForeground}"
+                        BorderBrush="{DynamicResource BorderBrush}"/>
 
                 </StackPanel>
             </Border>
 
-            <StackPanel Orientation="Horizontal"
-                        HorizontalAlignment="Right">
 
-                <Button Content="Reset Settings"
-                        Click="ResetSettings_Click"
-                        Padding="20,10"
-                        Margin="0,0,10,0"/>
+            <!-- ========================= -->
+            <!-- BUTTONS -->
+            <!-- ========================= -->
 
-                <Button Content="Save Settings"
-                        Click="SaveSettings_Click"
-                        Padding="20,10"
-                        Background="{DynamicResource AccentBrush}"
-                        Foreground="White"
-                        BorderThickness="0"/>
+            <StackPanel
+                Orientation="Horizontal"
+                HorizontalAlignment="Right">
+
+                <Button
+                    Content="Reset Settings"
+                    Click="ResetSettings_Click"
+                    FontSize="15"
+                    Padding="20,12"
+                    Margin="0,0,10,0"/>
+
+                <Button
+                    Content="Save Settings"
+                    Click="SaveSettings_Click"
+                    FontSize="15"
+                    Padding="20,12"
+                    Background="{DynamicResource AccentBrush}"
+                    Foreground="White"
+                    BorderThickness="0"/>
 
             </StackPanel>
 
-            <TextBlock x:Name="StatusMessage"
-                       Text=""
-                       Visibility="Collapsed"
-                       FontSize="15"
-                       Foreground="{DynamicResource AccentBrush}"
-                       HorizontalAlignment="Right"
-                       Margin="0,15,0,0"/>
+
+            <!-- STATUS -->
+
+            <TextBlock
+                x:Name="StatusMessage"
+                Text=""
+                Visibility="Collapsed"
+                FontSize="15"
+                Foreground="{DynamicResource AccentBrush}"
+                HorizontalAlignment="Right"
+                Margin="0,15,0,0"/>
 
         </StackPanel>
+
     </ScrollViewer>
+
 </Page>

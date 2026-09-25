@@ -9,7 +9,9 @@ namespace GreenhouseMonitor
     public static class ThemeManager
     {
         private static readonly string SettingsFile =
-            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "settings.json");
+            Path.Combine(
+                AppDomain.CurrentDomain.BaseDirectory,
+                "settings.json");
 
         public static void ApplySavedTheme()
         {
@@ -19,15 +21,19 @@ namespace GreenhouseMonitor
             {
                 if (File.Exists(SettingsFile))
                 {
-                    string json = File.ReadAllText(SettingsFile);
+                    string json =
+                        File.ReadAllText(SettingsFile);
 
-                    using JsonDocument document = JsonDocument.Parse(json);
+                    using JsonDocument document =
+                        JsonDocument.Parse(json);
 
                     if (document.RootElement.TryGetProperty(
                         "Theme",
                         out JsonElement themeElement))
                     {
-                        theme = themeElement.GetString() ?? "Light";
+                        theme =
+                            themeElement.GetString()
+                            ?? "Light";
                     }
                 }
             }
@@ -51,56 +57,130 @@ namespace GreenhouseMonitor
 
             if (dark)
             {
-                Application.Current.Resources["AppBackground"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(25, 25, 25));
+                // =========================
+                // DARK THEME
+                // =========================
 
-                Application.Current.Resources["AppForeground"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(240, 240, 240));
+                SetResource(
+                    "AppBackground",
+                    Color.FromRgb(25, 25, 25));
 
-                Application.Current.Resources["CardBackground"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(38, 38, 38));
+                SetResource(
+                    "AppForeground",
+                    Color.FromRgb(245, 245, 245));
 
-                Application.Current.Resources["InputBackground"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(50, 50, 50));
+                SetResource(
+                    "CardBackground",
+                    Color.FromRgb(38, 38, 38));
 
-                Application.Current.Resources["BorderBrush"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(75, 75, 75));
+                SetResource(
+                    "InputBackground",
+                    Color.FromRgb(50, 50, 50));
 
-                Application.Current.Resources["SecondaryText"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(180, 180, 180));
+                SetResource(
+                    "BorderBrush",
+                    Color.FromRgb(80, 80, 80));
+
+                SetResource(
+                    "SecondaryText",
+                    Color.FromRgb(190, 190, 190));
+
+                SetResource(
+                    "AccentBrush",
+                    Color.FromRgb(76, 175, 80));
+
+                // Additional colors used by controls
+                SetResource(
+                    "ControlBackground",
+                    Color.FromRgb(50, 50, 50));
+
+                SetResource(
+                    "ControlForeground",
+                    Color.FromRgb(245, 245, 245));
+
+                SetResource(
+                    "ControlBorder",
+                    Color.FromRgb(90, 90, 90));
+
+                SetResource(
+                    "ControlHover",
+                    Color.FromRgb(65, 65, 65));
+
+                SetResource(
+                    "ControlSelected",
+                    Color.FromRgb(76, 175, 80));
+
+                SetResource(
+                    "ControlSelectedText",
+                    Colors.White);
             }
             else
             {
-                Application.Current.Resources["AppBackground"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(240, 247, 242));
+                // =========================
+                // LIGHT THEME
+                // =========================
 
-                Application.Current.Resources["AppForeground"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(30, 40, 35));
+                SetResource(
+                    "AppBackground",
+                    Color.FromRgb(240, 247, 242));
 
-                Application.Current.Resources["CardBackground"] =
-                    new SolidColorBrush(
-                        Colors.White);
+                SetResource(
+                    "AppForeground",
+                    Color.FromRgb(30, 40, 35));
 
-                Application.Current.Resources["InputBackground"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(248, 250, 249));
+                SetResource(
+                    "CardBackground",
+                    Colors.White);
 
-                Application.Current.Resources["BorderBrush"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(210, 220, 214));
+                SetResource(
+                    "InputBackground",
+                    Color.FromRgb(248, 250, 249));
 
-                Application.Current.Resources["SecondaryText"] =
-                    new SolidColorBrush(
-                        Color.FromRgb(100, 110, 105));
+                SetResource(
+                    "BorderBrush",
+                    Color.FromRgb(210, 220, 214));
+
+                SetResource(
+                    "SecondaryText",
+                    Color.FromRgb(100, 110, 105));
+
+                SetResource(
+                    "AccentBrush",
+                    Color.FromRgb(46, 125, 50));
+
+                // Additional colors used by controls
+                SetResource(
+                    "ControlBackground",
+                    Colors.White);
+
+                SetResource(
+                    "ControlForeground",
+                    Color.FromRgb(30, 40, 35));
+
+                SetResource(
+                    "ControlBorder",
+                    Color.FromRgb(210, 220, 214));
+
+                SetResource(
+                    "ControlHover",
+                    Color.FromRgb(235, 243, 237));
+
+                SetResource(
+                    "ControlSelected",
+                    Color.FromRgb(46, 125, 50));
+
+                SetResource(
+                    "ControlSelectedText",
+                    Colors.White);
             }
+        }
+
+        private static void SetResource(
+            string key,
+            Color color)
+        {
+            Application.Current.Resources[key] =
+                new SolidColorBrush(color);
         }
     }
 }

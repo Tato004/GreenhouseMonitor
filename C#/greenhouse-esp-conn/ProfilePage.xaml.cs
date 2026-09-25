@@ -1,7 +1,9 @@
+using GreenhouseMonitor.Data;
+using GreenhouseMonitor.Models;
 using Microsoft.Win32;
-using System.Collections.Generic;
+using System;
 using System.IO;
-using System.Text.Json;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
@@ -10,78 +12,169 @@ namespace GreenhouseMonitor
 {
     public partial class ProfilePage : Page
     {
-        private string currentUsername;
-        private string usersFilePath = "users.json";
+        private readonly string currentUsername;
 
         public ProfilePage(string username)
         {
             InitializeComponent();
 
             currentUsername = username;
+
             UsernameText.Text = username;
             EmailText.Text = GetEmailForUser(username);
 
             LoadProfile();
         }
 
+        // =========================
+        // GET USER EMAIL FROM SQLITE
+        // =========================
+
         private string GetEmailForUser(string username)
         {
-            if (!File.Exists(usersFilePath)) return "";
+            try
+            {
+                using AppDbContext db = new AppDbContext();
 
-            string json = File.ReadAllText(usersFilePath);
-            var users = JsonSerializer.Deserialize<List<UserAccount>>(json) ?? new List<UserAccount>();
+                User? user =
+                    db.Users.FirstOrDefault(
+                        u => u.Username == username);
 
-            foreach (var u in users)
-                if (u.Username == username)
-                    return u.Email;
-
-            return "";
+                return user?.Email ?? "";
+            }
+            catch
+            {
+                return "";
+            }
         }
 
-        private void UploadPhoto_Click(object sender, RoutedEventArgs e)
+        // =========================
+        // UPLOAD PROFILE PHOTO
+        // =========================
+
+        private void UploadPhoto_Click(
+            object sender,
+            RoutedEventArgs e)
         {
-            OpenFileDialog dialog = new OpenFileDialog();
-            dialog.Filter = "Image Files (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg";
+            OpenFileDialog dialog =
+                new OpenFileDialog();
+
+            dialog.Filter =
+                "Image Files (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg";
 
             if (dialog.ShowDialog() == true)
             {
-                string imagePath = dialog.FileName;
-                File.WriteAllText($"{currentUsername}_photo.txt", imagePath);
-                ProfileImageBrush.ImageSource = new BitmapImage(new System.Uri(imagePath));
-                ProfileImageEllipse.Visibility = Visibility.Visible;
-                DefaultAvatarIcon.Visibility = Visibility.Collapsed;
-                MessageBox.Show("Photo updated! Restart the app to see it in the top bar.");
+                string imagePath =
+                    dialog.FileName;
+
+                File.WriteAllText(
+                    $"{currentUsername}_photo.txt",
+                    imagePath);
+
+                ProfileImageBrush.ImageSource =
+                    new BitmapImage(
+                        new Uri(
+                            imagePath,
+                            UriKind.Absolute));
+
+                ProfileImageEllipse.Visibility =
+                    Visibility.Visible;
+
+                DefaultAvatarIcon.Visibility =
+                    Visibility.Collapsed;
+
+                MessageBox.Show(
+                    "Photo updated! Restart the app to see it in the top bar.");
             }
         }
 
-        private void RemovePhoto_Click(object sender, RoutedEventArgs e)
-        {
-            if (File.Exists($"{currentUsername}_photo.txt"))
-                File.Delete($"{currentUsername}_photo.txt");
+        // =========================
+        // REMOVE PROFILE PHOTO
+        // =========================
 
-            ProfileImageBrush.ImageSource = null;
-            ProfileImageEllipse.Visibility = Visibility.Collapsed;
-            DefaultAvatarIcon.Visibility = Visibility.Visible;
+        private void RemovePhoto_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            string photoFile =
+                $"{currentUsername}_photo.txt";
+
+            if (File.Exists(photoFile))
+            {
+                File.Delete(photoFile);
+            }
+
+            ProfileImageBrush.ImageSource =
+                null;
+
+            ProfileImageEllipse.Visibility =
+                Visibility.Collapsed;
+
+            DefaultAvatarIcon.Visibility =
+                Visibility.Visible;
         }
 
-        private void Save_Click(object sender, RoutedEventArgs e)
+        // =========================
+        // SAVE PROFILE INFO
+        // =========================
+
+        private void Save_Click(
+            object sender,
+            RoutedEventArgs e)
         {
-            File.WriteAllText($"{currentUsername}_info.txt", InfoTextBox.Text);
-            MessageBox.Show("Profile saved!");
+            File.WriteAllText(
+                $"{currentUsername}_info.txt",
+                InfoTextBox.Text);
+
+            MessageBox.Show(
+                "Profile saved!");
         }
+
+        // =========================
+        // LOAD PROFILE
+        // =========================
 
         private void LoadProfile()
         {
-            if (File.Exists($"{currentUsername}_photo.txt"))
+            string photoFile =
+                $"{currentUsername}_photo.txt";
+
+            if (File.Exists(photoFile))
             {
-                string path = File.ReadAllText($"{currentUsername}_photo.txt");
-                ProfileImageBrush.ImageSource = new BitmapImage(new System.Uri(path));
-                ProfileImageEllipse.Visibility = Visibility.Visible;
-                DefaultAvatarIcon.Visibility = Visibility.Collapsed;
+                try
+                {
+                    string path =
+                        File.ReadAllText(photoFile).Trim();
+
+                    if (File.Exists(path))
+                    {
+                        ProfileImageBrush.ImageSource =
+                            new BitmapImage(
+                                new Uri(
+                                    path,
+                                    UriKind.Absolute));
+
+                        ProfileImageEllipse.Visibility =
+                            Visibility.Visible;
+
+                        DefaultAvatarIcon.Visibility =
+                            Visibility.Collapsed;
+                    }
+                }
+                catch
+                {
+                    // Ignore invalid profile image.
+                }
             }
 
-            if (File.Exists($"{currentUsername}_info.txt"))
-                InfoTextBox.Text = File.ReadAllText($"{currentUsername}_info.txt");
+            string infoFile =
+                $"{currentUsername}_info.txt";
+
+            if (File.Exists(infoFile))
+            {
+                InfoTextBox.Text =
+                    File.ReadAllText(infoFile);
+            }
         }
     }
 }

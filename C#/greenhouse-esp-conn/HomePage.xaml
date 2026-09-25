@@ -21,7 +21,7 @@
 
                 <TextBlock
                     Text="Learn how to grow vegetables successfully in your greenhouse or garden."
-                    FontSize="15"
+                    FontSize="16"
                     Foreground="{DynamicResource SecondaryText}"
                     Margin="0,0,0,25"/>
 
@@ -31,16 +31,17 @@
 
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="230"/>
+                        <ColumnDefinition Width="250"/>
                     </Grid.ColumnDefinitions>
 
+                    <!-- SEARCH -->
                     <TextBox
                         x:Name="SearchTextBox"
                         Grid.Column="0"
-                        Height="45"
+                        Height="48"
                         Padding="14,0"
                         VerticalContentAlignment="Center"
-                        FontSize="14"
+                        FontSize="15"
                         TextChanged="SearchTextBox_TextChanged"
                         ToolTip="Search vegetables..."
                         Background="{DynamicResource InputBackground}"
@@ -48,17 +49,71 @@
                         BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1"/>
 
+
+                    <!-- CATEGORY -->
                     <ComboBox
                         x:Name="CategoryComboBox"
                         Grid.Column="1"
-                        Height="45"
+                        Height="48"
                         Margin="15,0,0,0"
                         VerticalContentAlignment="Center"
-                        FontSize="14"
+                        FontSize="15"
                         SelectionChanged="CategoryComboBox_SelectionChanged"
                         Background="{DynamicResource InputBackground}"
                         Foreground="{DynamicResource AppForeground}"
                         BorderBrush="{DynamicResource BorderBrush}">
+
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem">
+
+                                <Setter
+                                    Property="Foreground"
+                                    Value="{DynamicResource AppForeground}"/>
+
+                                <Setter
+                                    Property="Background"
+                                    Value="{DynamicResource InputBackground}"/>
+
+                                <Setter
+                                    Property="FontSize"
+                                    Value="15"/>
+
+                                <Setter
+                                    Property="Padding"
+                                    Value="12,10"/>
+
+                                <Setter
+                                    Property="HorizontalContentAlignment"
+                                    Value="Left"/>
+
+                                <Style.Triggers>
+
+                                    <Trigger Property="IsMouseOver"
+                                             Value="True">
+
+                                        <Setter
+                                            Property="Background"
+                                            Value="{DynamicResource BorderBrush}"/>
+
+                                    </Trigger>
+
+                                    <Trigger Property="IsSelected"
+                                             Value="True">
+
+                                        <Setter
+                                            Property="Background"
+                                            Value="{DynamicResource AccentBrush}"/>
+
+                                        <Setter
+                                            Property="Foreground"
+                                            Value="White"/>
+
+                                    </Trigger>
+
+                                </Style.Triggers>
+
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
 
                         <ComboBoxItem
                             Content="All vegetables"
@@ -91,7 +146,7 @@
                 <TextBlock
                     x:Name="ResultsText"
                     Text="49 vegetables"
-                    FontSize="14"
+                    FontSize="15"
                     FontWeight="SemiBold"
                     Foreground="{DynamicResource SecondaryText}"
                     Margin="0,0,0,12"/>
@@ -180,7 +235,7 @@
 
                             <TextBlock
                                 x:Name="DetailCategory"
-                                FontSize="14"
+                                FontSize="15"
                                 Foreground="{DynamicResource AccentBrush}"
                                 Margin="0,7,0,0"/>
 
@@ -213,7 +268,7 @@
                             <!-- DESCRIPTION -->
                             <TextBlock
                                 x:Name="DetailDescription"
-                                FontSize="15"
+                                FontSize="16"
                                 Foreground="{DynamicResource AppForeground}"
                                 TextWrapping="Wrap"
                                 Margin="0,0,0,25"/>
@@ -239,13 +294,13 @@
 
                                         <TextBlock
                                             Text="🌡 Temperature"
-                                            FontSize="14"
+                                            FontSize="15"
                                             FontWeight="Bold"
                                             Foreground="{DynamicResource AccentBrush}"/>
 
                                         <TextBlock
                                             x:Name="DetailTemperature"
-                                            FontSize="14"
+                                            FontSize="15"
                                             Foreground="{DynamicResource AppForeground}"
                                             TextWrapping="Wrap"
                                             Margin="0,8,0,0"/>
@@ -266,13 +321,13 @@
 
                                         <TextBlock
                                             Text="☀ Light"
-                                            FontSize="14"
+                                            FontSize="15"
                                             FontWeight="Bold"
                                             Foreground="{DynamicResource AccentBrush}"/>
 
                                         <TextBlock
                                             x:Name="DetailLight"
-                                            FontSize="14"
+                                            FontSize="15"
                                             Foreground="{DynamicResource AppForeground}"
                                             TextWrapping="Wrap"
                                             Margin="0,8,0,0"/>
@@ -304,13 +359,13 @@
 
                                         <TextBlock
                                             Text="🌱 Soil"
-                                            FontSize="14"
+                                            FontSize="15"
                                             FontWeight="Bold"
                                             Foreground="{DynamicResource AccentBrush}"/>
 
                                         <TextBlock
                                             x:Name="DetailSoil"
-                                            FontSize="14"
+                                            FontSize="15"
                                             Foreground="{DynamicResource AppForeground}"
                                             TextWrapping="Wrap"
                                             Margin="0,8,0,0"/>
@@ -331,13 +386,13 @@
 
                                         <TextBlock
                                             Text="💧 Watering"
-                                            FontSize="14"
+                                            FontSize="15"
                                             FontWeight="Bold"
                                             Foreground="{DynamicResource AccentBrush}"/>
 
                                         <TextBlock
                                             x:Name="DetailWatering"
-                                            FontSize="14"
+                                            FontSize="15"
                                             Foreground="{DynamicResource AppForeground}"
                                             TextWrapping="Wrap"
                                             Margin="0,8,0,0"/>
@@ -360,13 +415,13 @@
 
                                     <TextBlock
                                         Text="⚠ Common Problems"
-                                        FontSize="15"
+                                        FontSize="16"
                                         FontWeight="Bold"
                                         Foreground="{DynamicResource AccentBrush}"/>
 
                                     <TextBlock
                                         x:Name="DetailProblems"
-                                        FontSize="14"
+                                        FontSize="15"
                                         Foreground="{DynamicResource AppForeground}"
                                         TextWrapping="Wrap"
                                         Margin="0,8,0,0"/>
@@ -387,13 +442,13 @@
 
                                     <TextBlock
                                         Text="💡 Growing Tip"
-                                        FontSize="15"
+                                        FontSize="16"
                                         FontWeight="Bold"
                                         Foreground="{DynamicResource AccentBrush}"/>
 
                                     <TextBlock
                                         x:Name="DetailTip"
-                                        FontSize="14"
+                                        FontSize="15"
                                         Foreground="{DynamicResource AppForeground}"
                                         TextWrapping="Wrap"
                                         Margin="0,8,0,0"/>
@@ -413,13 +468,13 @@
 
                                     <TextBlock
                                         Text="🧠 Did You Know?"
-                                        FontSize="15"
+                                        FontSize="16"
                                         FontWeight="Bold"
                                         Foreground="{DynamicResource AccentBrush}"/>
 
                                     <TextBlock
                                         x:Name="DetailFact"
-                                        FontSize="14"
+                                        FontSize="15"
                                         Foreground="{DynamicResource AppForeground}"
                                         TextWrapping="Wrap"
                                         Margin="0,8,0,0"/>
@@ -438,7 +493,8 @@
                         Grid.Row="2"
                         Content="Close"
                         Width="110"
-                        Height="40"
+                        Height="42"
+                        FontSize="15"
                         HorizontalAlignment="Right"
                         Margin="0,25,0,0"
                         Click="CloseDetails_Click"
