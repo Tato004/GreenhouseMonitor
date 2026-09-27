@@ -79,6 +79,19 @@
                             BorderThickness="0"
                             VerticalContentAlignment="Center"/>
 
+                    <!-- ========================= -->
+                    <!-- GROWING CALENDAR -->
+                    <!-- ========================= -->
+
+                    <Button Content="📅 Calendar"
+                            Click="Calendar_Click"
+                            Margin="5"
+                            Padding="18,10"
+                            Background="Transparent"
+                            Foreground="{DynamicResource AppForeground}"
+                            BorderThickness="0"
+                            VerticalContentAlignment="Center"/>
+
 
                     <!-- ========================= -->
                     <!-- PROFILE BUTTON -->
@@ -155,9 +168,9 @@
         <!-- ========================= -->
 
         <Popup x:Name="ProfilePopup"
-			   PlacementTarget="{Binding ElementName=ProfileButton}"
+               PlacementTarget="{Binding ElementName=ProfileButton}"
                Placement="Bottom"
-               HorizontalOffset="-120" 
+               HorizontalOffset="-120"
                VerticalOffset="5"
                AllowsTransparency="True"
                StaysOpen="False"

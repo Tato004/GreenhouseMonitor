@@ -86,7 +86,6 @@ namespace GreenhouseMonitor
                 image.CacheOption =
                     BitmapCacheOption.OnLoad;
 
-
                 image.EndInit();
 
                 image.Freeze();
@@ -144,6 +143,21 @@ namespace GreenhouseMonitor
 
             MainFrame.Navigate(
                 new MeasurementsPage());
+        }
+
+
+        // =========================
+        // GROWING CALENDAR
+        // =========================
+
+        private void Calendar_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            ProfilePopup.IsOpen = false;
+
+            MainFrame.Navigate(
+                new GrowingCalendarPage());
         }
 
 

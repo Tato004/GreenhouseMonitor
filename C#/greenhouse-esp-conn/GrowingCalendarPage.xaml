@@ -1,0 +1,204 @@
+﻿<Page x:Class="GreenhouseMonitor.GrowingCalendarPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{DynamicResource AppBackground}">
+
+    <Grid>
+
+        <ScrollViewer
+            VerticalScrollBarVisibility="Auto"
+            HorizontalScrollBarVisibility="Disabled">
+
+            <StackPanel Margin="30">
+
+                <!-- ================================================= -->
+                <!-- HEADER -->
+                <!-- ================================================= -->
+
+                <TextBlock
+                    Text="📅 Growing Calendar"
+                    FontSize="32"
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource AppForeground}"
+                    Margin="0,0,0,8"/>
+
+                <TextBlock
+                    Text="See what to plant, grow, and harvest throughout the year."
+                    FontSize="16"
+                    Foreground="{DynamicResource SecondaryText}"
+                    Margin="0,0,0,22"/>
+
+
+                <!-- ================================================= -->
+                <!-- MONTH SELECTOR -->
+                <!-- ================================================= -->
+
+                <Border
+                    Background="{DynamicResource CardBackground}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="20"
+                    Margin="0,0,0,25">
+
+                    <Grid>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="240"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel
+                            Grid.Column="0"
+                            VerticalAlignment="Center">
+
+                            <TextBlock
+                                Text="Growing month"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource SecondaryText}"/>
+
+                            <TextBlock
+                                x:Name="MonthDescriptionText"
+                                Text="Choose a month to see what to do in your garden."
+                                FontSize="15"
+                                Foreground="{DynamicResource AppForeground}"
+                                Margin="0,5,0,0"
+                                TextWrapping="Wrap"/>
+
+                        </StackPanel>
+
+
+                        <ComboBox
+                            x:Name="MonthComboBox"
+                            Grid.Column="1"
+                            Height="44"
+                            FontSize="15"
+                            VerticalContentAlignment="Center"
+                            SelectionChanged="MonthComboBox_SelectionChanged"
+                            Background="{DynamicResource InputBackground}"
+                            Foreground="{DynamicResource AppForeground}"
+                            BorderBrush="{DynamicResource BorderBrush}">
+
+                            <ComboBoxItem Content="January"/>
+                            <ComboBoxItem Content="February"/>
+                            <ComboBoxItem Content="March"/>
+                            <ComboBoxItem Content="April"/>
+                            <ComboBoxItem Content="May"/>
+                            <ComboBoxItem Content="June"/>
+                            <ComboBoxItem Content="July"/>
+                            <ComboBoxItem Content="August"/>
+                            <ComboBoxItem Content="September"/>
+                            <ComboBoxItem Content="October"/>
+                            <ComboBoxItem Content="November"/>
+                            <ComboBoxItem Content="December"/>
+
+                        </ComboBox>
+
+                    </Grid>
+
+                </Border>
+
+
+                <!-- ================================================= -->
+                <!-- PLANT NOW -->
+                <!-- ================================================= -->
+
+                <TextBlock
+                    Text="🌱 Plant Now"
+                    FontSize="23"
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource AppForeground}"
+                    Margin="0,0,0,5"/>
+
+                <TextBlock
+                    x:Name="PlantNowDescription"
+                    Text="Vegetables suitable for starting this month."
+                    FontSize="14"
+                    Foreground="{DynamicResource SecondaryText}"
+                    Margin="0,0,0,12"/>
+
+                <WrapPanel
+                    x:Name="PlantNowPanel"
+                    HorizontalAlignment="Left"
+                    Margin="0,0,0,28"/>
+
+
+                <!-- ================================================= -->
+                <!-- GROWING -->
+                <!-- ================================================= -->
+
+                <TextBlock
+                    Text="🌿 Growing"
+                    FontSize="23"
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource AppForeground}"
+                    Margin="0,0,0,5"/>
+
+                <TextBlock
+                    x:Name="GrowingDescription"
+                    Text="Crops that are normally growing during this month."
+                    FontSize="14"
+                    Foreground="{DynamicResource SecondaryText}"
+                    Margin="0,0,0,12"/>
+
+                <WrapPanel
+                    x:Name="GrowingPanel"
+                    HorizontalAlignment="Left"
+                    Margin="0,0,0,28"/>
+
+
+                <!-- ================================================= -->
+                <!-- HARVEST -->
+                <!-- ================================================= -->
+
+                <TextBlock
+                    Text="🧺 Harvest"
+                    FontSize="23"
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource AppForeground}"
+                    Margin="0,0,0,5"/>
+
+                <TextBlock
+                    x:Name="HarvestDescription"
+                    Text="Vegetables that can commonly be harvested during this month."
+                    FontSize="14"
+                    Foreground="{DynamicResource SecondaryText}"
+                    Margin="0,0,0,12"/>
+
+                <WrapPanel
+                    x:Name="HarvestPanel"
+                    HorizontalAlignment="Left"
+                    Margin="0,0,0,28"/>
+
+
+                <!-- ================================================= -->
+                <!-- COMING SOON -->
+                <!-- ================================================= -->
+
+                <TextBlock
+                    Text="⏭️ Coming Soon"
+                    FontSize="23"
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource AppForeground}"
+                    Margin="0,0,0,5"/>
+
+                <TextBlock
+                    x:Name="ComingSoonDescription"
+                    Text="Crops you can prepare for next."
+                    FontSize="14"
+                    Foreground="{DynamicResource SecondaryText}"
+                    Margin="0,0,0,12"/>
+
+                <WrapPanel
+                    x:Name="ComingSoonPanel"
+                    HorizontalAlignment="Left"
+                    Margin="0,0,0,20"/>
+
+            </StackPanel>
+
+        </ScrollViewer>
+
+    </Grid>
+
+</Page>
