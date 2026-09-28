@@ -5,7 +5,8 @@
       Background="{DynamicResource AppBackground}"
       Unloaded="Page_Unloaded">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
 
         <Grid Margin="35">
 
@@ -20,178 +21,257 @@
             </Grid.RowDefinitions>
 
 
+            <!-- ================================================= -->
             <!-- HEADER -->
+            <!-- ================================================= -->
 
-            <StackPanel Grid.Row="0"
-                        Margin="0,0,0,25">
+            <Grid Grid.Row="0"
+                  Margin="0,0,0,28">
 
-                <TextBlock Text="🌱 Crop Monitoring"
-                           FontSize="32"
-                           FontWeight="Bold"
-                           Foreground="{DynamicResource AppForeground}"/>
-
-                <TextBlock Text="Monitor greenhouse conditions according to the needs of your selected crop."
-                           FontSize="16"
-                           Foreground="{DynamicResource SecondaryText}"
-                           Margin="0,5,0,0"/>
-
-            </StackPanel>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
 
-            <!-- CROP SELECTION -->
+                <StackPanel Grid.Column="0">
 
-            <Border Grid.Row="1"
-                    Background="{DynamicResource CardBackground}"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="20"
-                    Margin="0,0,0,20">
+                    <TextBlock Text="🌱 Greenhouse Monitoring"
+                               FontSize="32"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource AppForeground}"/>
 
-                <Grid>
+                    <TextBlock Text="Real-time environmental conditions for your selected crop."
+                               FontSize="16"
+                               Foreground="{DynamicResource SecondaryText}"
+                               Margin="0,6,0,0"/>
 
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="300"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
+                </StackPanel>
 
 
-                    <StackPanel Grid.Column="0"
-                                Margin="5">
+                <!-- LIVE INDICATOR -->
 
-                        <TextBlock Text="🌿 Select Crop"
-                                   FontSize="17"
-                                   FontWeight="Bold"
+                <Border Grid.Column="1"
+                        Background="{DynamicResource CardBackground}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="16,10"
+                        VerticalAlignment="Center">
+
+                    <StackPanel Orientation="Horizontal">
+
+                        <Ellipse Width="10"
+                                 Height="10"
+                                 Fill="{DynamicResource AccentBrush}"
+                                 VerticalAlignment="Center"
+                                 Margin="0,0,8,0"/>
+
+                        <TextBlock Text="MONITORING"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
                                    Foreground="{DynamicResource AppForeground}"
-                                   Margin="0,0,0,7"/>
-
-                        <ComboBox x:Name="CropComboBox"
-                                  Height="38"
-                                  SelectionChanged="CropComboBox_SelectionChanged">
-
-                            <ComboBoxItem Content="Tomato"/>
-                            <ComboBoxItem Content="Cucumber"/>
-                            <ComboBoxItem Content="Bell Pepper"/>
-                            <ComboBoxItem Content="Jalapeño"/>
-                            <ComboBoxItem Content="Eggplant"/>
-                            <ComboBoxItem Content="Broccoli"/>
-                            <ComboBoxItem Content="Cabbage"/>
-                            <ComboBoxItem Content="Lettuce"/>
-                            <ComboBoxItem Content="Spinach"/>
-                            <ComboBoxItem Content="Carrot"/>
-                            <ComboBoxItem Content="Onion"/>
-                            <ComboBoxItem Content="Garlic"/>
-                            <ComboBoxItem Content="Green Bean"/>
-                            <ComboBoxItem Content="Corn"/>
-                            <ComboBoxItem Content="Pumpkin"/>
-                            <ComboBoxItem Content="Radish"/>
-
-                        </ComboBox>
+                                   VerticalAlignment="Center"/>
 
                     </StackPanel>
 
+                </Border>
 
-                    <StackPanel Grid.Column="1"
-                                Margin="30,5,5,5"
-                                VerticalAlignment="Center">
+            </Grid>
 
-                        <TextBlock x:Name="SelectedCropText"
-                                   Text="Tomato"
-                                   FontSize="22"
+
+            <!-- ================================================= -->
+            <!-- CROP + CONNECTION -->
+            <!-- ================================================= -->
+
+            <Grid Grid.Row="1"
+                  Margin="0,0,0,20">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.25*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+
+                <!-- CROP -->
+
+                <Border Grid.Column="0"
+                        Background="{DynamicResource CardBackground}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="22"
+                        Margin="0,0,10,0">
+
+                    <Grid>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="280"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+
+                        <StackPanel Grid.Column="0">
+
+                            <TextBlock Text="🌿 CROP"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource SecondaryText}"
+                                       Margin="0,0,0,8"/>
+
+                            <ComboBox x:Name="CropComboBox"
+                                      Height="42"
+                                      SelectionChanged="CropComboBox_SelectionChanged">
+
+                                <ComboBoxItem Content="Tomato"/>
+                                <ComboBoxItem Content="Cucumber"/>
+                                <ComboBoxItem Content="Bell Pepper"/>
+                                <ComboBoxItem Content="Jalapeño"/>
+                                <ComboBoxItem Content="Eggplant"/>
+                                <ComboBoxItem Content="Broccoli"/>
+                                <ComboBoxItem Content="Cabbage"/>
+                                <ComboBoxItem Content="Lettuce"/>
+                                <ComboBoxItem Content="Spinach"/>
+                                <ComboBoxItem Content="Carrot"/>
+                                <ComboBoxItem Content="Onion"/>
+                                <ComboBoxItem Content="Garlic"/>
+                                <ComboBoxItem Content="Green Bean"/>
+                                <ComboBoxItem Content="Corn"/>
+                                <ComboBoxItem Content="Pumpkin"/>
+                                <ComboBoxItem Content="Radish"/>
+
+                            </ComboBox>
+
+                        </StackPanel>
+
+
+                        <StackPanel Grid.Column="1"
+                                    Margin="25,0,0,0"
+                                    VerticalAlignment="Center">
+
+                            <TextBlock x:Name="SelectedCropText"
+                                       Text="Tomato"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AppForeground}"/>
+
+                            <TextBlock x:Name="CropDescriptionText"
+                                       Text="Warm-season crop that prefers plenty of sunlight and consistent moisture."
+                                       FontSize="14"
+                                       Foreground="{DynamicResource SecondaryText}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,5,0,0"/>
+
+                        </StackPanel>
+
+                    </Grid>
+
+                </Border>
+
+
+                <!-- CONNECTION -->
+
+                <Border Grid.Column="1"
+                        Background="{DynamicResource CardBackground}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="22"
+                        Margin="10,0,0,0">
+
+                    <Grid>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Text="🔌 CONNECTION"
+                                   FontSize="12"
                                    FontWeight="Bold"
-                                   Foreground="{DynamicResource AppForeground}"/>
-
-                        <TextBlock x:Name="CropDescriptionText"
-                                   Text="Warm-season crop that prefers plenty of sunlight and consistent moisture."
-                                   FontSize="14"
                                    Foreground="{DynamicResource SecondaryText}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,4,0,0"/>
-
-                    </StackPanel>
-
-                </Grid>
-
-            </Border>
+                                   Margin="0,0,0,10"/>
 
 
-            <!-- CONNECTION -->
+                        <Grid Grid.Row="1">
 
-            <Border Grid.Row="2"
-                    Background="{DynamicResource CardBackground}"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="20"
-                    Margin="0,0,0,20">
-
-                <Grid>
-
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
 
-                    <StackPanel Grid.Column="0"
-                                Margin="5">
+                            <!-- MODE -->
 
-                        <TextBlock Text="Connection Mode"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource AppForeground}"
-                                   Margin="0,0,0,7"/>
+                            <StackPanel Grid.Column="0"
+                                        Margin="0,0,6,0">
 
-                        <ComboBox x:Name="ConnectionModeComboBox"
-                                  Height="35"
-                                  SelectionChanged="ConnectionModeComboBox_SelectionChanged">
+                                <TextBlock Text="Mode"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource SecondaryText}"
+                                           Margin="0,0,0,5"/>
 
-                            <ComboBoxItem Content="Simulation"/>
-                            <ComboBoxItem Content="WiFi"/>
-                            <ComboBoxItem Content="USB"/>
+                                <ComboBox x:Name="ConnectionModeComboBox"
+                                          Height="38"
+                                          SelectionChanged="ConnectionModeComboBox_SelectionChanged">
 
-                        </ComboBox>
+                                    <ComboBoxItem Content="Simulation"/>
+                                    <ComboBoxItem Content="WiFi"/>
+                                    <ComboBoxItem Content="USB"/>
 
-                    </StackPanel>
+                                </ComboBox>
 
-
-                    <StackPanel Grid.Column="1"
-                                Margin="5">
-
-                        <TextBlock Text="ESP32 IP Address"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource AppForeground}"
-                                   Margin="0,0,0,7"/>
-
-                        <TextBox x:Name="IpAddressTextBox"
-                                 Height="35"
-                                 Padding="8"/>
-
-                    </StackPanel>
+                            </StackPanel>
 
 
-                    <StackPanel Grid.Column="2"
-                                Margin="5">
+                            <!-- ESP32 IP -->
 
-                        <TextBlock Text="COM Port"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource AppForeground}"
-                                   Margin="0,0,0,7"/>
+                            <StackPanel Grid.Column="1"
+                                        Margin="6,0">
 
-                        <TextBox x:Name="ComPortTextBox"
-                                 Height="35"
-                                 Padding="8"/>
+                                <TextBlock Text="ESP32 IP"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource SecondaryText}"
+                                           Margin="0,0,0,5"/>
 
-                    </StackPanel>
+                                <TextBox x:Name="IpAddressTextBox"
+                                         Height="38"/>
 
-                </Grid>
-
-            </Border>
+                            </StackPanel>
 
 
+                            <!-- COM PORT -->
+
+                            <StackPanel Grid.Column="2"
+                                        Margin="6,0,0,0">
+
+                                <TextBlock Text="COM Port"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource SecondaryText}"
+                                           Margin="0,0,0,5"/>
+
+                                <TextBox x:Name="ComPortTextBox"
+                                         Text="COM3"
+                                         Height="38"/>
+
+                            </StackPanel>
+
+                        </Grid>
+
+                    </Grid>
+
+                </Border>
+
+            </Grid>
+
+
+            <!-- ================================================= -->
             <!-- SENSOR CARDS -->
+            <!-- ================================================= -->
 
-            <Grid Grid.Row="3"
+            <Grid Grid.Row="2"
                   Margin="0,0,0,20">
 
                 <Grid.ColumnDefinitions>
@@ -202,144 +282,140 @@
                 </Grid.ColumnDefinitions>
 
 
-                <!-- Temperature -->
+                <!-- TEMPERATURE -->
 
                 <Border Grid.Column="0"
                         Background="{DynamicResource CardBackground}"
                         BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="12"
-                        Margin="5"
+                        CornerRadius="14"
+                        Margin="0,0,7,0"
                         Padding="20">
 
                     <StackPanel>
 
-                        <TextBlock Text="🌡 Temperature"
-                                   FontSize="17"
+                        <TextBlock Text="🌡 TEMPERATURE"
+                                   FontSize="12"
                                    FontWeight="Bold"
-                                   Foreground="{DynamicResource AppForeground}"/>
+                                   Foreground="{DynamicResource SecondaryText}"/>
 
                         <TextBlock x:Name="TemperatureValue"
                                    Text="-- °C"
-                                   FontSize="30"
+                                   FontSize="32"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource AccentBrush}"
-                                   Margin="0,15,0,0"/>
+                                   Margin="0,12,0,0"/>
 
                         <TextBlock x:Name="TemperatureStatus"
                                    Text="Waiting for data"
                                    FontSize="13"
                                    Foreground="{DynamicResource SecondaryText}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,7,0,0"/>
+                                   Margin="0,5,0,0"/>
 
                     </StackPanel>
 
                 </Border>
 
 
-                <!-- Humidity -->
+                <!-- HUMIDITY -->
 
                 <Border Grid.Column="1"
                         Background="{DynamicResource CardBackground}"
                         BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="12"
-                        Margin="5"
+                        CornerRadius="14"
+                        Margin="7,0"
                         Padding="20">
 
                     <StackPanel>
 
-                        <TextBlock Text="💧 Humidity"
-                                   FontSize="17"
+                        <TextBlock Text="💧 HUMIDITY"
+                                   FontSize="12"
                                    FontWeight="Bold"
-                                   Foreground="{DynamicResource AppForeground}"/>
+                                   Foreground="{DynamicResource SecondaryText}"/>
 
                         <TextBlock x:Name="HumidityValue"
                                    Text="-- %"
-                                   FontSize="30"
+                                   FontSize="32"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource AccentBrush}"
-                                   Margin="0,15,0,0"/>
+                                   Margin="0,12,0,0"/>
 
                         <TextBlock x:Name="HumidityStatus"
                                    Text="Waiting for data"
                                    FontSize="13"
                                    Foreground="{DynamicResource SecondaryText}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,7,0,0"/>
+                                   Margin="0,5,0,0"/>
 
                     </StackPanel>
 
                 </Border>
 
 
-                <!-- Soil -->
+                <!-- SOIL -->
 
                 <Border Grid.Column="2"
                         Background="{DynamicResource CardBackground}"
                         BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="12"
-                        Margin="5"
+                        CornerRadius="14"
+                        Margin="7,0"
                         Padding="20">
 
                     <StackPanel>
 
-                        <TextBlock Text="🌱 Soil Moisture"
-                                   FontSize="17"
+                        <TextBlock Text="🌱 SOIL MOISTURE"
+                                   FontSize="12"
                                    FontWeight="Bold"
-                                   Foreground="{DynamicResource AppForeground}"/>
+                                   Foreground="{DynamicResource SecondaryText}"/>
 
                         <TextBlock x:Name="SoilValue"
                                    Text="--"
-                                   FontSize="30"
+                                   FontSize="32"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource AccentBrush}"
-                                   Margin="0,15,0,0"/>
+                                   Margin="0,12,0,0"/>
 
                         <TextBlock x:Name="SoilStatus"
                                    Text="Waiting for data"
                                    FontSize="13"
                                    Foreground="{DynamicResource SecondaryText}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,7,0,0"/>
+                                   Margin="0,5,0,0"/>
 
                     </StackPanel>
 
                 </Border>
 
 
-                <!-- Light -->
+                <!-- LIGHT -->
 
                 <Border Grid.Column="3"
                         Background="{DynamicResource CardBackground}"
                         BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="12"
-                        Margin="5"
+                        CornerRadius="14"
+                        Margin="7,0,0,0"
                         Padding="20">
 
                     <StackPanel>
 
-                        <TextBlock Text="☀ Light"
-                                   FontSize="17"
+                        <TextBlock Text="☀ LIGHT"
+                                   FontSize="12"
                                    FontWeight="Bold"
-                                   Foreground="{DynamicResource AppForeground}"/>
+                                   Foreground="{DynamicResource SecondaryText}"/>
 
                         <TextBlock x:Name="LightValue"
                                    Text="--"
-                                   FontSize="30"
+                                   FontSize="32"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource AccentBrush}"
-                                   Margin="0,15,0,0"/>
+                                   Margin="0,12,0,0"/>
 
                         <TextBlock x:Name="LightStatus"
                                    Text="Waiting for data"
                                    FontSize="13"
                                    Foreground="{DynamicResource SecondaryText}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,7,0,0"/>
+                                   Margin="0,5,0,0"/>
 
                     </StackPanel>
 
@@ -348,74 +424,112 @@
             </Grid>
 
 
-            <!-- OVERALL STATUS -->
+            <!-- ================================================= -->
+            <!-- OVERALL CONDITION -->
+            <!-- ================================================= -->
+
+            <Border Grid.Row="3"
+                    Background="{DynamicResource CardBackground}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="28"
+                    Margin="0,0,0,20">
+
+                <Grid>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+
+                    <Border Grid.Column="0"
+                            Width="90"
+                            Height="90"
+                            CornerRadius="45"
+                            Background="{DynamicResource InputBackground}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            VerticalAlignment="Center">
+
+                        <TextBlock Text="✓"
+                                   FontSize="42"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+
+                    </Border>
+
+
+                    <StackPanel Grid.Column="1"
+                                Margin="25,0,0,0"
+                                VerticalAlignment="Center">
+
+                        <TextBlock Text="CROP CONDITION"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource SecondaryText}"/>
+
+                        <TextBlock x:Name="StatusText"
+                                   Text="GOOD"
+                                   FontSize="30"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   Margin="0,3,0,0"/>
+
+                        <TextBlock x:Name="AdviceText"
+                                   Text="Waiting for sensor data..."
+                                   FontSize="15"
+                                   Foreground="{DynamicResource SecondaryText}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,3,0,0"/>
+
+                    </StackPanel>
+
+                </Grid>
+
+            </Border>
+
+
+            <!-- ================================================= -->
+            <!-- CHARTS -->
+            <!-- ================================================= -->
 
             <Border Grid.Row="4"
                     Background="{DynamicResource CardBackground}"
                     BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="25"
+                    CornerRadius="14"
+                    Padding="22"
                     Margin="0,0,0,20">
 
                 <StackPanel>
-
-                    <TextBlock Text="Crop Condition"
-                               FontSize="18"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource AppForeground}"
-                               HorizontalAlignment="Center"/>
-
-                    <TextBlock x:Name="StatusText"
-                               Text="GOOD"
-                               FontSize="30"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource AccentBrush}"
-                               HorizontalAlignment="Center"
-                               Margin="0,10,0,0"/>
-
-                    <TextBlock x:Name="AdviceText"
-                               Text="Waiting for sensor data..."
-                               FontSize="15"
-                               Foreground="{DynamicResource SecondaryText}"
-                               TextAlignment="Center"
-                               TextWrapping="Wrap"
-                               HorizontalAlignment="Center"
-                               MaxWidth="800"
-                               Margin="0,8,0,0"/>
-
-                </StackPanel>
-
-            </Border>
-
-
-            <!-- MEASUREMENT CHARTS -->
-
-            <Border Grid.Row="5"
-                    Background="{DynamicResource CardBackground}"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="20"
-                    Margin="0,0,0,20">
-
-                <StackPanel>
-
-                    <TextBlock Text="📈 Measurement Trends"
-                               FontSize="22"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource AppForeground}"/>
-
-                    <TextBlock x:Name="ChartInfoText"
-                               Text="Charts will appear as measurements are collected."
-                               FontSize="13"
-                               Foreground="{DynamicResource SecondaryText}"
-                               Margin="0,4,0,20"/>
-
-
-                    <!-- TEMPERATURE + HUMIDITY -->
 
                     <Grid Margin="0,0,0,20">
+
+                        <StackPanel>
+
+                            <TextBlock Text="📈 Environmental Trends"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AppForeground}"/>
+
+                            <TextBlock x:Name="ChartInfoText"
+                                       Text="Charts will appear as measurements are collected."
+                                       FontSize="13"
+                                       Foreground="{DynamicResource SecondaryText}"
+                                       Margin="0,4,0,0"/>
+
+                        </StackPanel>
+
+                    </Grid>
+
+
+                    <!-- TOP CHARTS -->
+
+                    <Grid Margin="0,0,0,15">
 
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -423,20 +537,18 @@
                         </Grid.ColumnDefinitions>
 
 
-                        <!-- Temperature Chart -->
-
                         <Border Grid.Column="0"
                                 Background="{DynamicResource InputBackground}"
                                 BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="10"
-                                Margin="0,0,10,0"
+                                Margin="0,0,7,0"
                                 Padding="15">
 
                             <StackPanel>
 
                                 <TextBlock Text="🌡 Temperature"
-                                           FontSize="17"
+                                           FontSize="16"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource AppForeground}"
                                            Margin="0,0,0,8"/>
@@ -450,20 +562,18 @@
                         </Border>
 
 
-                        <!-- Humidity Chart -->
-
                         <Border Grid.Column="1"
                                 Background="{DynamicResource InputBackground}"
                                 BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="10"
-                                Margin="10,0,0,0"
+                                Margin="7,0,0,0"
                                 Padding="15">
 
                             <StackPanel>
 
                                 <TextBlock Text="💧 Humidity"
-                                           FontSize="17"
+                                           FontSize="16"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource AppForeground}"
                                            Margin="0,0,0,8"/>
@@ -479,7 +589,7 @@
                     </Grid>
 
 
-                    <!-- SOIL + LIGHT -->
+                    <!-- BOTTOM CHARTS -->
 
                     <Grid>
 
@@ -489,20 +599,18 @@
                         </Grid.ColumnDefinitions>
 
 
-                        <!-- Soil Chart -->
-
                         <Border Grid.Column="0"
                                 Background="{DynamicResource InputBackground}"
                                 BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="10"
-                                Margin="0,0,10,0"
+                                Margin="0,0,7,0"
                                 Padding="15">
 
                             <StackPanel>
 
                                 <TextBlock Text="🌱 Soil Moisture"
-                                           FontSize="17"
+                                           FontSize="16"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource AppForeground}"
                                            Margin="0,0,0,8"/>
@@ -516,20 +624,18 @@
                         </Border>
 
 
-                        <!-- Light Chart -->
-
                         <Border Grid.Column="1"
                                 Background="{DynamicResource InputBackground}"
                                 BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="10"
-                                Margin="10,0,0,0"
+                                Margin="7,0,0,0"
                                 Padding="15">
 
                             <StackPanel>
 
                                 <TextBlock Text="☀ Light"
-                                           FontSize="17"
+                                           FontSize="16"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource AppForeground}"
                                            Margin="0,0,0,8"/>
@@ -549,28 +655,32 @@
             </Border>
 
 
-            <!-- MEASUREMENT HISTORY -->
+            <!-- ================================================= -->
+            <!-- HISTORY -->
+            <!-- ================================================= -->
 
-            <Border Grid.Row="6"
+            <Border Grid.Row="5"
                     Background="{DynamicResource CardBackground}"
                     BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="20">
+                    CornerRadius="14"
+                    Padding="22"
+                    Margin="0,0,0,20">
 
                 <StackPanel>
 
-                    <Grid Margin="0,0,0,15">
+                    <Grid Margin="0,0,0,16">
 
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
+
                         <StackPanel Grid.Column="0">
 
                             <TextBlock Text="📊 Recent Measurements"
-                                       FontSize="20"
+                                       FontSize="22"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource AppForeground}"/>
 
@@ -582,10 +692,12 @@
 
                         </StackPanel>
 
+
                         <Button Grid.Column="1"
                                 x:Name="ClearHistoryButton"
                                 Content="Clear History"
-                                Padding="15,8"
+                                Padding="16,9"
+                                VerticalAlignment="Center"
                                 Click="ClearHistoryButton_Click"/>
 
                     </Grid>
@@ -593,11 +705,12 @@
 
                     <Border BorderBrush="{DynamicResource BorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="8">
+                            CornerRadius="9"
+                            ClipToBounds="True">
 
                         <ScrollViewer MaxHeight="350"
                                       VerticalScrollBarVisibility="Auto"
-                                      HorizontalScrollBarVisibility="Disabled">
+                                      HorizontalScrollBarVisibility="Auto">
 
                             <Grid>
 
@@ -617,10 +730,9 @@
 
                                 <!-- HEADER -->
 
-                                <Border Grid.Row="0"
-                                        Grid.Column="0"
+                                <Border Grid.Column="0"
                                         Background="{DynamicResource InputBackground}"
-                                        Padding="10">
+                                        Padding="11">
 
                                     <TextBlock Text="Time"
                                                FontWeight="Bold"
@@ -628,10 +740,10 @@
 
                                 </Border>
 
-                                <Border Grid.Row="0"
-                                        Grid.Column="1"
+
+                                <Border Grid.Column="1"
                                         Background="{DynamicResource InputBackground}"
-                                        Padding="10">
+                                        Padding="11">
 
                                     <TextBlock Text="Temperature"
                                                FontWeight="Bold"
@@ -639,10 +751,10 @@
 
                                 </Border>
 
-                                <Border Grid.Row="0"
-                                        Grid.Column="2"
+
+                                <Border Grid.Column="2"
                                         Background="{DynamicResource InputBackground}"
-                                        Padding="10">
+                                        Padding="11">
 
                                     <TextBlock Text="Humidity"
                                                FontWeight="Bold"
@@ -650,10 +762,10 @@
 
                                 </Border>
 
-                                <Border Grid.Row="0"
-                                        Grid.Column="3"
+
+                                <Border Grid.Column="3"
                                         Background="{DynamicResource InputBackground}"
-                                        Padding="10">
+                                        Padding="11">
 
                                     <TextBlock Text="Soil"
                                                FontWeight="Bold"
@@ -661,10 +773,10 @@
 
                                 </Border>
 
-                                <Border Grid.Row="0"
-                                        Grid.Column="4"
+
+                                <Border Grid.Column="4"
                                         Background="{DynamicResource InputBackground}"
-                                        Padding="10">
+                                        Padding="11">
 
                                     <TextBlock Text="Light"
                                                FontWeight="Bold"
@@ -672,10 +784,10 @@
 
                                 </Border>
 
-                                <Border Grid.Row="0"
-                                        Grid.Column="5"
+
+                                <Border Grid.Column="5"
                                         Background="{DynamicResource InputBackground}"
-                                        Padding="10">
+                                        Padding="11">
 
                                     <TextBlock Text="Condition"
                                                FontWeight="Bold"
@@ -684,7 +796,7 @@
                                 </Border>
 
 
-                                <!-- MEASUREMENT ROWS -->
+                                <!-- ROWS -->
 
                                 <ItemsControl x:Name="MeasurementHistoryItems"
                                               Grid.Row="1"
@@ -694,9 +806,7 @@
                                     <ItemsControl.ItemsPanel>
 
                                         <ItemsPanelTemplate>
-
                                             <StackPanel/>
-
                                         </ItemsPanelTemplate>
 
                                     </ItemsControl.ItemsPanel>
@@ -712,6 +822,15 @@
                 </StackPanel>
 
             </Border>
+
+
+            <!-- ================================================= -->
+            <!-- BOTTOM SPACING -->
+            <!-- ================================================= -->
+
+            <Border Grid.Row="6"
+                    Height="5"
+                    Background="Transparent"/>
 
         </Grid>
 

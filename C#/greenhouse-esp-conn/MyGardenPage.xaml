@@ -1,0 +1,230 @@
+﻿<Page x:Class="GreenhouseMonitor.MyGardenPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{DynamicResource AppBackground}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+
+        <Grid Margin="35">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+
+            <!-- HEADER -->
+
+            <Grid Grid.Row="0"
+                  Margin="0,0,0,28">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+
+                    <TextBlock Text="🌱 My Garden"
+                               FontSize="32"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource AppForeground}"/>
+
+                    <TextBlock Text="Manage your crops and keep track of their growth."
+                               FontSize="16"
+                               Foreground="{DynamicResource SecondaryText}"
+                               Margin="0,6,0,0"/>
+
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        Content="+  Add Crop"
+                        Padding="18,10"
+                        VerticalAlignment="Center"
+                        Click="AddCropButton_Click"/>
+
+            </Grid>
+
+
+            <!-- OVERVIEW -->
+
+            <Grid Grid.Row="1"
+                  Margin="0,0,0,22">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+
+                <Border Grid.Column="0"
+                        Background="{DynamicResource CardBackground}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="20"
+                        Margin="0,0,7,0">
+
+                    <StackPanel>
+
+                        <TextBlock Text="TOTAL CROPS"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource SecondaryText}"/>
+
+                        <TextBlock x:Name="TotalCropsText"
+                                   Text="0"
+                                   FontSize="30"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AppForeground}"
+                                   Margin="0,8,0,0"/>
+
+                    </StackPanel>
+
+                </Border>
+
+
+                <Border Grid.Column="1"
+                        Background="{DynamicResource CardBackground}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="20"
+                        Margin="7,0">
+
+                    <StackPanel>
+
+                        <TextBlock Text="GROWING"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource SecondaryText}"/>
+
+                        <TextBlock x:Name="GrowingCropsText"
+                                   Text="0"
+                                   FontSize="30"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   Margin="0,8,0,0"/>
+
+                    </StackPanel>
+
+                </Border>
+
+
+                <Border Grid.Column="2"
+                        Background="{DynamicResource CardBackground}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="20"
+                        Margin="7,0">
+
+                    <StackPanel>
+
+                        <TextBlock Text="READY TO HARVEST"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource SecondaryText}"/>
+
+                        <TextBlock x:Name="HarvestReadyText"
+                                   Text="0"
+                                   FontSize="30"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   Margin="0,8,0,0"/>
+
+                    </StackPanel>
+
+                </Border>
+
+
+                <Border Grid.Column="3"
+                        Background="{DynamicResource CardBackground}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="20"
+                        Margin="7,0,0,0">
+
+                    <StackPanel>
+
+                        <TextBlock Text="NEEDS ATTENTION"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource SecondaryText}"/>
+
+                        <TextBlock x:Name="AttentionCropsText"
+                                   Text="0"
+                                   FontSize="30"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AppForeground}"
+                                   Margin="0,8,0,0"/>
+
+                    </StackPanel>
+
+                </Border>
+
+            </Grid>
+
+
+            <!-- SECTION HEADER -->
+
+            <Grid Grid.Row="2"
+                  Margin="0,0,0,14">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+
+                    <TextBlock Text="Your Crops"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource AppForeground}"/>
+
+                    <TextBlock Text="Track the plants currently growing in your garden."
+                               FontSize="13"
+                               Foreground="{DynamicResource SecondaryText}"
+                               Margin="0,4,0,0"/>
+
+                </StackPanel>
+
+                <TextBlock x:Name="CropCountText"
+                           Grid.Column="1"
+                           Text="0 crops"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource SecondaryText}"/>
+
+            </Grid>
+
+
+            <!-- CROP LIST -->
+
+            <ItemsControl x:Name="CropItems"
+                          Grid.Row="3">
+
+                <ItemsControl.ItemsPanel>
+
+                    <ItemsPanelTemplate>
+
+                        <WrapPanel/>
+
+                    </ItemsPanelTemplate>
+
+                </ItemsControl.ItemsPanel>
+
+            </ItemsControl>
+
+
+        </Grid>
+
+    </ScrollViewer>
+
+</Page>

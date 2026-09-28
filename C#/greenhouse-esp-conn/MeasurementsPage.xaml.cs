@@ -310,6 +310,7 @@ namespace GreenhouseMonitor
                     "WiFi" => 1,
                     "USB" => 2,
                     _ => 0
+
                 };
 
 

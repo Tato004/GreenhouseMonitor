@@ -132,6 +132,21 @@ namespace GreenhouseMonitor
 
 
         // =========================
+        // MY GARDEN
+        // =========================
+
+        private void MyGarden_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            ProfilePopup.IsOpen = false;
+
+            MainFrame.Navigate(
+                new MyGardenPage());
+        }
+
+
+        // =========================
         // MEASUREMENTS
         // =========================
 

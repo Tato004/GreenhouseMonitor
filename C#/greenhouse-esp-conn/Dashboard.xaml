@@ -70,6 +70,15 @@
                             BorderThickness="0"
                             VerticalContentAlignment="Center"/>
 
+                    <Button Content="🌱 My Garden"
+                            Click="MyGarden_Click"
+                            Margin="5"
+                            Padding="18,10"
+                            Background="Transparent"
+                            Foreground="{DynamicResource AppForeground}"
+                            BorderThickness="0"
+                            VerticalContentAlignment="Center"/>
+
                     <Button Content="Measurements"
                             Click="Measurements_Click"
                             Margin="5"
