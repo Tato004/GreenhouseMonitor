@@ -5,7 +5,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using System.Windows.Media.Effects;
 
 namespace GreenhouseMonitor
 {
@@ -15,87 +17,69 @@ namespace GreenhouseMonitor
         {
             public string Name { get; set; } = "";
             public string Emoji { get; set; } = "";
-
-            public int[] PlantMonths { get; set; } = Array.Empty<int>();
-            public int[] GrowingMonths { get; set; } = Array.Empty<int>();
-            public int[] HarvestMonths { get; set; } = Array.Empty<int>();
-
+            public string Description { get; set; } = "";
             public string PlantInfo { get; set; } = "";
+            public string GrowingInfo { get; set; } = "";
             public string HarvestInfo { get; set; } = "";
-        }
 
+            public List<int> PlantMonths { get; set; } = new();
+            public List<int> GrowingMonths { get; set; } = new();
+            public List<int> HarvestMonths { get; set; } = new();
+        }
 
         private readonly List<CalendarVegetable> vegetables;
 
-
         public GrowingCalendarPage()
         {
+            InitializeComponent();
+
             vegetables = CreateCalendarData();
 
-            InitializeComponent();
+            MonthComboBox.Items.Clear();
+
+            for (int i = 1; i <= 12; i++)
+            {
+                MonthComboBox.Items.Add(GetMonthName(i));
+            }
+
+            MonthComboBox.SelectedIndex = DateTime.Now.Month - 1;
 
             Loaded += GrowingCalendarPage_Loaded;
         }
-
-
-        // =========================================================
-        // PAGE LOADED
-        // =========================================================
 
         private void GrowingCalendarPage_Loaded(
             object sender,
             RoutedEventArgs e)
         {
-            int currentMonth = DateTime.Now.Month;
-
-            if (MonthComboBox.Items.Count >= currentMonth)
-            {
-                MonthComboBox.SelectedIndex =
-                    currentMonth - 1;
-            }
-
-            DisplayCalendar(currentMonth);
+            DisplayCalendar(DateTime.Now.Month);
         }
-
-
-        // =========================================================
-        // MONTH SELECTION
-        // =========================================================
 
         private void MonthComboBox_SelectionChanged(
             object sender,
             SelectionChangedEventArgs e)
         {
-            if (!IsLoaded)
+            if (MonthComboBox.SelectedIndex < 0)
                 return;
 
-            int month =
-                MonthComboBox.SelectedIndex + 1;
-
-            if (month < 1 || month > 12)
-                return;
+            int month = MonthComboBox.SelectedIndex + 1;
 
             DisplayCalendar(month);
         }
 
-
-        // =========================================================
-        // DISPLAY CALENDAR
-        // =========================================================
-
         private void DisplayCalendar(int month)
         {
+            if (PlantNowPanel == null ||
+                GrowingPanel == null ||
+                HarvestPanel == null ||
+                ComingSoonPanel == null)
+            {
+                return;
+            }
+
             PlantNowPanel.Children.Clear();
             GrowingPanel.Children.Clear();
             HarvestPanel.Children.Clear();
             ComingSoonPanel.Children.Clear();
-
-            string monthName =
-                GetMonthName(month);
-
-            MonthDescriptionText.Text =
-                $"Growing activities and suitable crops for {monthName}.";
-
 
             List<CalendarVegetable> plantNow =
                 vegetables
@@ -104,7 +88,10 @@ namespace GreenhouseMonitor
 
             List<CalendarVegetable> growing =
                 vegetables
-                    .Where(v => v.GrowingMonths.Contains(month))
+                    .Where(v =>
+                        v.GrowingMonths.Contains(month) &&
+                        !v.PlantMonths.Contains(month) &&
+                        !v.HarvestMonths.Contains(month))
                     .ToList();
 
             List<CalendarVegetable> harvest =
@@ -112,84 +99,63 @@ namespace GreenhouseMonitor
                     .Where(v => v.HarvestMonths.Contains(month))
                     .ToList();
 
-
-            int nextMonth =
-                month == 12
-                    ? 1
-                    : month + 1;
-
+            int nextMonth = month == 12 ? 1 : month + 1;
 
             List<CalendarVegetable> comingSoon =
                 vegetables
                     .Where(v =>
-                        v.PlantMonths.Contains(nextMonth))
+                        v.PlantMonths.Contains(nextMonth) &&
+                        !v.PlantMonths.Contains(month))
                     .ToList();
-
-
-            PlantNowDescription.Text =
-                plantNow.Count == 0
-                    ? "There are no main planting periods listed for this month."
-                    : $"{plantNow.Count} crop{(plantNow.Count == 1 ? "" : "s")} suitable for starting in {monthName}.";
-
-
-            GrowingDescription.Text =
-                growing.Count == 0
-                    ? "No main growing periods are listed for this month."
-                    : $"{growing.Count} crop{(growing.Count == 1 ? "" : "s")} commonly growing during {monthName}.";
-
-
-            HarvestDescription.Text =
-                harvest.Count == 0
-                    ? "There are no main harvest periods listed for this month."
-                    : $"{harvest.Count} crop{(harvest.Count == 1 ? "" : "s")} can commonly be harvested in {monthName}.";
-
-
-            ComingSoonDescription.Text =
-                comingSoon.Count == 0
-                    ? "No main planting periods are listed for next month."
-                    : $"Prepare for these crops next month ({GetMonthName(nextMonth)}).";
-
 
             foreach (CalendarVegetable vegetable in plantNow)
             {
                 PlantNowPanel.Children.Add(
-                    CreateCalendarCard(
-                        vegetable,
-                        "Plant"));
+                    CreateCalendarCard(vegetable, "plant"));
             }
-
 
             foreach (CalendarVegetable vegetable in growing)
             {
                 GrowingPanel.Children.Add(
-                    CreateCalendarCard(
-                        vegetable,
-                        "Growing"));
+                    CreateCalendarCard(vegetable, "growing"));
             }
-
 
             foreach (CalendarVegetable vegetable in harvest)
             {
                 HarvestPanel.Children.Add(
-                    CreateCalendarCard(
-                        vegetable,
-                        "Harvest"));
+                    CreateCalendarCard(vegetable, "harvest"));
             }
-
 
             foreach (CalendarVegetable vegetable in comingSoon)
             {
                 ComingSoonPanel.Children.Add(
-                    CreateCalendarCard(
-                        vegetable,
-                        "Coming Soon"));
+                    CreateCalendarCard(vegetable, "coming"));
+            }
+
+            if (plantNow.Count == 0)
+            {
+                PlantNowPanel.Children.Add(
+                    CreateEmptyMessage("Nothing specific to plant this month."));
+            }
+
+            if (growing.Count == 0)
+            {
+                GrowingPanel.Children.Add(
+                    CreateEmptyMessage("No crops are listed as actively growing."));
+            }
+
+            if (harvest.Count == 0)
+            {
+                HarvestPanel.Children.Add(
+                    CreateEmptyMessage("No major harvests are listed for this month."));
+            }
+
+            if (comingSoon.Count == 0)
+            {
+                ComingSoonPanel.Children.Add(
+                    CreateEmptyMessage("No major planting period is coming next month."));
             }
         }
-
-
-        // =========================================================
-        // MONTH NAME
-        // =========================================================
 
         private string GetMonthName(int month)
         {
@@ -211,27 +177,32 @@ namespace GreenhouseMonitor
             };
         }
 
-
-        // =========================================================
-        // IMAGE
-        // =========================================================
-
-        private ImageSource? GetVegetableImage(
-            CalendarVegetable vegetable)
+        // FIXED:
+        // Vegetable image filenames keep their spaces.
+        //
+        // Example:
+        // "Brussels Sprouts" -> "brussels sprouts.jpg"
+        // "Green Bean"       -> "green bean.jpg"
+        // "Sweet Potato"     -> "sweet potato.jpg"
+        private ImageSource? GetVegetableImage(string vegetableName)
         {
             try
             {
                 string fileName =
-                    vegetable.Name.ToLowerInvariant() + ".jpg";
+                    vegetableName
+                        .ToLowerInvariant()
+                        .Replace("'", "");
 
-                string resourcePath =
-                    $"/GreenhouseMonitor;component/Images/Vegetables/{fileName}";
+                Uri imageUri = new Uri(
+                    $"pack://application:,,,/GreenhouseMonitor;component/Images/Vegetables/{fileName}.jpg",
+                    UriKind.Absolute);
 
-                BitmapImage image =
-                    new BitmapImage(
-                        new Uri(
-                            resourcePath,
-                            UriKind.RelativeOrAbsolute));
+                BitmapImage image = new BitmapImage();
+
+                image.BeginInit();
+                image.UriSource = imageUri;
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.EndInit();
 
                 return image;
             }
@@ -241,302 +212,196 @@ namespace GreenhouseMonitor
             }
         }
 
-
-        // =========================================================
-        // CALENDAR CARD
-        // =========================================================
-
         private Border CreateCalendarCard(
             CalendarVegetable vegetable,
             string status)
         {
             Border card = new Border
             {
-                Width = 215,
+                Width = 190,
                 Height = 245,
                 Margin = new Thickness(8),
+                Padding = new Thickness(10),
+                CornerRadius = new CornerRadius(14),
                 Background =
                     (Brush)FindResource("CardBackground"),
                 BorderBrush =
                     (Brush)FindResource("BorderBrush"),
-                BorderThickness =
-                    new Thickness(1),
-                CornerRadius =
-                    new CornerRadius(16),
-                Cursor =
-                    Cursors.Hand
+                BorderThickness = new Thickness(1),
+                Cursor = Cursors.Hand
             };
 
+            StackPanel content = new StackPanel();
 
-            Grid cardGrid = new Grid();
-
-
-            cardGrid.RowDefinitions.Add(
-                new RowDefinition
-                {
-                    Height = new GridLength(120)
-                });
-
-
-            cardGrid.RowDefinitions.Add(
-                new RowDefinition
-                {
-                    Height =
-                        new GridLength(
-                            1,
-                            GridUnitType.Star)
-                });
-
-
-            // =====================================================
-            // IMAGE
-            // =====================================================
-
-            Border imageArea = new Border
+            Grid imageContainer = new Grid
             {
-                Background =
-                    (Brush)FindResource(
-                        "InputBackground"),
-
-                CornerRadius =
-                    new CornerRadius(
-                        15,
-                        15,
-                        0,
-                        0),
-
-                ClipToBounds = true
+                Height = 125
             };
 
+            ImageSource? imageSource =
+                GetVegetableImage(vegetable.Name);
 
-            ImageSource? source =
-                GetVegetableImage(vegetable);
-
-
-            if (source != null)
+            if (imageSource != null)
             {
-                Image image =
-                    new Image
-                    {
-                        Source = source,
-                        Stretch =
-                            Stretch.UniformToFill,
-                        HorizontalAlignment =
-                            HorizontalAlignment.Stretch,
-                        VerticalAlignment =
-                            VerticalAlignment.Stretch
-                    };
+                Image image = new Image
+                {
+                    Source = imageSource,
+                    Stretch = Stretch.UniformToFill
+                };
 
-                imageArea.Child = image;
+                imageContainer.Children.Add(image);
             }
             else
             {
-                TextBlock emoji =
-                    new TextBlock
-                    {
-                        Text =
-                            vegetable.Emoji,
-                        FontSize = 58,
-                        HorizontalAlignment =
-                            HorizontalAlignment.Center,
-                        VerticalAlignment =
-                            VerticalAlignment.Center
-                    };
+                TextBlock emoji = new TextBlock
+                {
+                    Text = vegetable.Emoji,
+                    FontSize = 58,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
 
-                imageArea.Child = emoji;
+                imageContainer.Children.Add(emoji);
             }
 
+            content.Children.Add(imageContainer);
 
-            Grid.SetRow(
-                imageArea,
-                0);
+            TextBlock name = new TextBlock
+            {
+                Text = vegetable.Name,
+                FontSize = 18,
+                FontWeight = FontWeights.Bold,
+                Foreground =
+                    (Brush)FindResource("AppForeground"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                TextAlignment = TextAlignment.Center,
+                Margin = new Thickness(0, 8, 0, 4)
+            };
 
-            cardGrid.Children.Add(
-                imageArea);
+            content.Children.Add(name);
 
+            TextBlock statusText = new TextBlock
+            {
+                Text = GetStatusText(status),
+                FontSize = 13,
+                Foreground =
+                    (Brush)FindResource("SecondaryText"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                TextAlignment = TextAlignment.Center,
+                TextWrapping = TextWrapping.Wrap
+            };
 
-            // =====================================================
-            // INFORMATION
-            // =====================================================
+            content.Children.Add(statusText);
 
-            StackPanel information =
-                new StackPanel
-                {
-                    Margin =
-                        new Thickness(
-                            14,
-                            10,
-                            14,
-                            10)
-                };
+            TextBlock clickText = new TextBlock
+            {
+                Text = "Click for details",
+                FontSize = 11,
+                Foreground =
+                    (Brush)FindResource("SecondaryText"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 6, 0, 0),
+                Opacity = 0.75
+            };
 
+            content.Children.Add(clickText);
 
-            TextBlock name =
-                new TextBlock
-                {
-                    Text =
-                        vegetable.Name,
-                    FontSize = 17,
-                    FontWeight =
-                        FontWeights.Bold,
-                    Foreground =
-                        (Brush)FindResource(
-                            "AppForeground"),
-                    TextWrapping =
-                        TextWrapping.Wrap
-                };
+            card.Child = content;
 
+            card.MouseEnter += (sender, e) =>
+            {
+                card.BorderBrush =
+                    (Brush)FindResource("AccentBrush");
 
-            information.Children.Add(name);
+                ScaleTransform scale =
+                    new ScaleTransform(1.03, 1.03);
 
+                card.RenderTransform = scale;
+                card.RenderTransformOrigin =
+                    new Point(0.5, 0.5);
 
-            TextBlock statusText =
-                new TextBlock
-                {
-                    Text =
-                        GetStatusText(
-                            status),
-                    FontSize = 12,
-                    FontWeight =
-                        FontWeights.SemiBold,
-                    Foreground =
-                        (Brush)FindResource(
-                            "AccentBrush"),
-                    Margin =
-                        new Thickness(
-                            0,
-                            3,
-                            0,
-                            5)
-                };
+                DoubleAnimation animation =
+                    new DoubleAnimation
+                    {
+                        To = 1.03,
+                        Duration =
+                            new Duration(
+                                TimeSpan.FromMilliseconds(120))
+                    };
 
+                scale.BeginAnimation(
+                    ScaleTransform.ScaleXProperty,
+                    animation);
 
-            information.Children.Add(
-                statusText);
+                scale.BeginAnimation(
+                    ScaleTransform.ScaleYProperty,
+                    animation);
+            };
 
+            card.MouseLeave += (sender, e) =>
+            {
+                card.BorderBrush =
+                    (Brush)FindResource("BorderBrush");
 
-            TextBlock info =
-                new TextBlock
-                {
-                    Text =
-                        GetCardInformation(
-                            vegetable,
-                            status),
-                    FontSize = 12,
-                    Foreground =
-                        (Brush)FindResource(
-                            "SecondaryText"),
-                    TextWrapping =
-                        TextWrapping.Wrap,
-                    MaxHeight = 42
-                };
+                ScaleTransform scale =
+                    card.RenderTransform as ScaleTransform
+                    ?? new ScaleTransform(1, 1);
 
+                card.RenderTransform = scale;
 
-            information.Children.Add(info);
+                DoubleAnimation animation =
+                    new DoubleAnimation
+                    {
+                        To = 1.0,
+                        Duration =
+                            new Duration(
+                                TimeSpan.FromMilliseconds(120))
+                    };
 
+                scale.BeginAnimation(
+                    ScaleTransform.ScaleXProperty,
+                    animation);
 
-            Grid.SetRow(
-                information,
-                1);
+                scale.BeginAnimation(
+                    ScaleTransform.ScaleYProperty,
+                    animation);
+            };
 
-            cardGrid.Children.Add(
-                information);
-
-
-            card.Child =
-                cardGrid;
-
-
-            // =====================================================
-            // CLICK
-            // =====================================================
-
-            card.MouseLeftButtonUp +=
-                (sender, e) =>
-                {
-                    ShowCalendarDetails(
-                        vegetable,
-                        status);
-                };
-
-
-            // =====================================================
-            // HOVER
-            // =====================================================
-
-            card.MouseEnter +=
-                (sender, e) =>
-                {
-                    card.BorderBrush =
-                        (Brush)FindResource(
-                            "AccentBrush");
-
-                    card.BorderThickness =
-                        new Thickness(2);
-
-                    card.RenderTransform =
-                        new ScaleTransform(
-                            1.02,
-                            1.02);
-
-                    card.RenderTransformOrigin =
-                        new Point(
-                            0.5,
-                            0.5);
-                };
-
-
-            card.MouseLeave +=
-                (sender, e) =>
-                {
-                    card.BorderBrush =
-                        (Brush)FindResource(
-                            "BorderBrush");
-
-                    card.BorderThickness =
-                        new Thickness(1);
-
-                    card.RenderTransform =
-                        new ScaleTransform(
-                            1,
-                            1);
-                };
-
+            card.MouseLeftButtonUp += (sender, e) =>
+            {
+                ShowCalendarDetails(
+                    vegetable,
+                    status);
+            };
 
             return card;
         }
 
-
-        // =========================================================
-        // STATUS TEXT
-        // =========================================================
-
-        private string GetStatusText(
-            string status)
+        private TextBlock CreateEmptyMessage(string message)
         {
-            return status switch
+            return new TextBlock
             {
-                "Plant" =>
-                    "🌱 Plant this month",
-
-                "Growing" =>
-                    "🌿 Growing season",
-
-                "Harvest" =>
-                    "🧺 Harvest season",
-
-                "Coming Soon" =>
-                    "⏭️ Prepare for next month",
-
-                _ =>
-                    status
+                Text = message,
+                FontSize = 15,
+                Foreground =
+                    (Brush)FindResource("SecondaryText"),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(12),
+                HorizontalAlignment = HorizontalAlignment.Center
             };
         }
 
-
-        // =========================================================
-        // CARD INFORMATION
-        // =========================================================
+        private string GetStatusText(string status)
+        {
+            return status switch
+            {
+                "plant" => "🌱 Plant now",
+                "growing" => "🌿 Growing",
+                "harvest" => "🧺 Harvest",
+                "coming" => "⏭️ Coming soon",
+                _ => ""
+            };
+        }
 
         private string GetCardInformation(
             CalendarVegetable vegetable,
@@ -544,1266 +409,640 @@ namespace GreenhouseMonitor
         {
             return status switch
             {
-                "Plant" =>
-                    vegetable.PlantInfo,
-
-                "Harvest" =>
-                    vegetable.HarvestInfo,
-
-                "Growing" =>
-                    "Keep the crop watered and monitor its growth.",
-
-                "Coming Soon" =>
-                    $"Planting begins next month.",
-
-                _ =>
-                    ""
+                "plant" => vegetable.PlantInfo,
+                "growing" => vegetable.GrowingInfo,
+                "harvest" => vegetable.HarvestInfo,
+                "coming" =>
+                    $"Planting period begins in {GetMonthName(
+                        DateTime.Now.Month == 12
+                            ? 1
+                            : DateTime.Now.Month + 1)}.",
+                _ => vegetable.Description
             };
         }
-
-
-        // =========================================================
-        // DETAILS
-        // =========================================================
 
         private void ShowCalendarDetails(
             CalendarVegetable vegetable,
             string status)
         {
-            string information;
+            string information =
+                GetCardInformation(
+                    vegetable,
+                    status);
 
-            if (status == "Plant")
-            {
-                information =
-                    vegetable.PlantInfo;
-            }
-            else if (status == "Harvest")
-            {
-                information =
-                    vegetable.HarvestInfo;
-            }
-            else if (status == "Coming Soon")
-            {
-                information =
-                    "This crop is approaching its main planting period. Prepare the soil, seeds or planting material in advance.";
-            }
-            else
-            {
-                information =
-                    "This crop is normally growing during this part of the season. Monitor moisture, pests and plant development.";
-            }
-
+            string message =
+                $"{vegetable.Emoji} {vegetable.Name}\n\n" +
+                $"{vegetable.Description}\n\n" +
+                $"{GetStatusText(status)}\n\n" +
+                $"{information}";
 
             MessageBox.Show(
-                $"{vegetable.Emoji}  {vegetable.Name}\n\n" +
-                $"{GetStatusText(status)}\n\n" +
-                information,
-                "Growing Calendar",
+                message,
+                $"{vegetable.Name} — Growing Calendar",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
-
-
-        // =========================================================
-        // CALENDAR DATA
-        // =========================================================
 
         private List<CalendarVegetable> CreateCalendarData()
         {
             return new List<CalendarVegetable>
             {
-                // =================================================
-                // GARLIC
-                // =================================================
-
                 new CalendarVegetable
                 {
                     Name = "Garlic",
                     Emoji = "🧄",
-
-                    PlantMonths = new[] { 10, 11 },
-
-                    GrowingMonths =
-                        new[] { 10, 11, 12, 1, 2, 3, 4, 5 },
-
-                    HarvestMonths =
-                        new[] { 5, 6 },
-
-                    PlantInfo =
-                        "Plant individual cloves in autumn, with the pointed end facing upward. Keep the soil well drained.",
-
-                    HarvestInfo =
-                        "Garlic is commonly harvested in late spring or early summer when the lower leaves begin to dry."
+                    Description = "A cool-season bulb that benefits from autumn planting.",
+                    PlantMonths = new List<int> { 9, 10, 11 },
+                    GrowingMonths = new List<int> { 10, 11, 12, 1, 2, 3, 4, 5 },
+                    HarvestMonths = new List<int> { 5, 6 },
+                    PlantInfo = "Plant cloves in autumn, preferably October–November. Plant individual cloves with the pointed end upward.",
+                    GrowingInfo = "Garlic develops through the cool months and continues bulb formation during spring.",
+                    HarvestInfo = "Harvest when several lower leaves have turned yellow/brown and the bulbs have reached good size."
                 },
-
-
-                // =================================================
-                // ONION
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Onion",
                     Emoji = "🧅",
-
-                    PlantMonths =
-                        new[] { 2, 3, 10, 11 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 6, 7 },
-
-                    HarvestMonths =
-                        new[] { 6, 7, 8 },
-
-                    PlantInfo =
-                        "Onions can be started from seed or sets depending on the variety and season.",
-
-                    HarvestInfo =
-                        "Harvest when the bulbs have reached their mature size and the leaves begin to fall over."
+                    Description = "A versatile crop that can be grown from sets or seed.",
+                    PlantMonths = new List<int> { 2, 3, 9, 10, 11 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 6, 7, 8, 9, 10 },
+                    HarvestMonths = new List<int> { 6, 7, 8, 9 },
+                    PlantInfo = "For spring planting, sow or plant sets from February–April. Autumn planting is also possible for suitable varieties.",
+                    GrowingInfo = "Keep the bed weed-free and avoid excessive nitrogen once bulbs begin swelling.",
+                    HarvestInfo = "Harvest bulb onions when the tops bend over and the foliage begins drying."
                 },
-
-
-                // =================================================
-                // TOMATO
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Tomato",
                     Emoji = "🍅",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 6, 7, 8, 9, 10 },
-
-                    PlantInfo =
-                        "Start seeds under protection in late winter or early spring. Transplant outdoors after cold nights have passed.",
-
-                    HarvestInfo =
-                        "Harvest ripe or nearly ripe fruits regularly throughout the warm season."
+                    Description = "A warm-season crop that needs plenty of sunlight.",
+                    PlantMonths = new List<int> { 2, 3, 4, 5 },
+                    GrowingMonths = new List<int> { 4, 5, 6, 7, 8, 9, 10 },
+                    HarvestMonths = new List<int> { 6, 7, 8, 9, 10 },
+                    PlantInfo = "Start seeds indoors around February–March. Transplant outdoors after the danger of damaging cold has passed, usually late April–May.",
+                    GrowingInfo = "Give tomatoes full sun, support tall plants, and water deeply and consistently.",
+                    HarvestInfo = "Harvest ripe fruit regularly. In warm Georgian conditions, production can continue well into September or October."
                 },
-
-
-                // =================================================
-                // CUCUMBER
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Cucumber",
                     Emoji = "🥒",
-
-                    PlantMonths =
-                        new[] { 4, 5 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8 },
-
-                    HarvestMonths =
-                        new[] { 6, 7, 8, 9 },
-
-                    PlantInfo =
-                        "Sow after the soil has warmed. Cucumbers dislike cold soil and cold nights.",
-
-                    HarvestInfo =
-                        "Pick cucumbers frequently while they are young and firm to encourage continued production."
+                    Description = "A fast-growing warm-season vine.",
+                    PlantMonths = new List<int> { 4, 5, 6 },
+                    GrowingMonths = new List<int> { 5, 6, 7, 8, 9 },
+                    HarvestMonths = new List<int> { 6, 7, 8, 9 },
+                    PlantInfo = "Sow outdoors once soil and weather are warm, generally from late April through June.",
+                    GrowingInfo = "Provide regular moisture and plenty of sunlight. Trellising can save space.",
+                    HarvestInfo = "Pick cucumbers frequently while they are young and firm."
                 },
-
-
-                // =================================================
-                // PEPPER
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Pepper",
                     Emoji = "🌶️",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 7, 8, 9, 10 },
-
-                    PlantInfo =
-                        "Start peppers early under protection and transplant once temperatures are reliably warm.",
-
-                    HarvestInfo =
-                        "Harvest peppers when they reach the desired size and color."
+                    Description = "A warm-season crop with a long growing period.",
+                    PlantMonths = new List<int> { 2, 3, 4, 5 },
+                    GrowingMonths = new List<int> { 5, 6, 7, 8, 9, 10 },
+                    HarvestMonths = new List<int> { 7, 8, 9, 10 },
+                    PlantInfo = "Start seeds indoors in February–March. Transplant outdoors once temperatures are reliably warm.",
+                    GrowingInfo = "Peppers need warmth, sunlight, and consistent watering during fruit development.",
+                    HarvestInfo = "Harvest green peppers when mature, or leave them longer for full color and stronger flavor."
                 },
-
-
-                // =================================================
-                // EGGPLANT
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Eggplant",
                     Emoji = "🍆",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 7, 8, 9, 10 },
-
-                    PlantInfo =
-                        "Start seedlings early and transplant into warm soil after the danger of cold weather has passed.",
-
-                    HarvestInfo =
-                        "Harvest while fruits are glossy and firm before the seeds become too mature."
+                    Description = "A heat-loving vegetable suited to hot Georgian summers.",
+                    PlantMonths = new List<int> { 2, 3, 4, 5 },
+                    GrowingMonths = new List<int> { 5, 6, 7, 8, 9, 10 },
+                    HarvestMonths = new List<int> { 7, 8, 9, 10 },
+                    PlantInfo = "Start seeds indoors in February–March and transplant outdoors after consistent warm weather.",
+                    GrowingInfo = "Eggplant grows particularly well during hot summer weather with adequate water.",
+                    HarvestInfo = "Pick fruit while glossy and firm before seeds become large and the flesh becomes coarse."
                 },
-
-
-                // =================================================
-                // ZUCCHINI
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Zucchini",
                     Emoji = "🥒",
-
-                    PlantMonths =
-                        new[] { 4, 5 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8 },
-
-                    HarvestMonths =
-                        new[] { 6, 7, 8, 9 },
-
-                    PlantInfo =
-                        "Sow directly once the soil is warm. Leave plenty of space between plants.",
-
-                    HarvestInfo =
-                        "Pick young zucchini frequently. Small fruits are usually tender and productive plants keep producing when harvested often."
+                    Description = "A productive summer squash that grows quickly.",
+                    PlantMonths = new List<int> { 4, 5, 6 },
+                    GrowingMonths = new List<int> { 5, 6, 7, 8, 9 },
+                    HarvestMonths = new List<int> { 6, 7, 8, 9 },
+                    PlantInfo = "Sow outdoors from late April through June once the soil has warmed.",
+                    GrowingInfo = "Give plants plenty of space, sunlight, and regular water.",
+                    HarvestInfo = "Harvest young fruits frequently to keep plants producing."
                 },
-
-
-                // =================================================
-                // PUMPKIN
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Pumpkin",
                     Emoji = "🎃",
-
-                    PlantMonths =
-                        new[] { 4, 5 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 9, 10 },
-
-                    PlantInfo =
-                        "Plant after the soil has warmed. Give vines plenty of space.",
-
-                    HarvestInfo =
-                        "Harvest when fruits have reached mature color and the stem begins to dry."
+                    Description = "A warm-season vine requiring substantial space.",
+                    PlantMonths = new List<int> { 4, 5 },
+                    GrowingMonths = new List<int> { 5, 6, 7, 8, 9, 10 },
+                    HarvestMonths = new List<int> { 9, 10 },
+                    PlantInfo = "Plant after the danger of cold has passed, generally April–May.",
+                    GrowingInfo = "Allow plenty of room for vines and keep moisture reasonably consistent while fruits develop.",
+                    HarvestInfo = "Harvest when fruits are fully mature and the rind has hardened."
                 },
-
-
-                // =================================================
-                // LETTUCE
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Lettuce",
                     Emoji = "🥬",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4, 9, 10, 11 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 4, 5, 6, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Lettuce is best started during cooler periods. Protect it from extreme summer heat.",
-
-                    HarvestInfo =
-                        "Harvest young leaves or whole heads before plants become bitter or bolt."
+                    Description = "A cool-season leafy crop that dislikes extreme summer heat.",
+                    PlantMonths = new List<int> { 2, 3, 4, 9, 10, 11 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 4, 5, 6, 10, 11, 12 },
+                    PlantInfo = "Best planted in spring and autumn. Avoid the hottest part of summer.",
+                    GrowingInfo = "Keep soil evenly moist and harvest before plants bolt in hot weather.",
+                    HarvestInfo = "Harvest outer leaves continuously or cut the whole head."
                 },
-
-
-                // =================================================
-                // CABBAGE
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Cabbage",
                     Emoji = "🥬",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4, 8, 9 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Cabbage prefers cool weather. Start seedlings according to the desired spring or autumn crop.",
-
-                    HarvestInfo =
-                        "Harvest firm heads before they split."
+                    Description = "A cool-season brassica suitable for spring and autumn crops.",
+                    PlantMonths = new List<int> { 2, 3, 4, 8, 9, 10 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 9, 10, 11, 12, 1 },
+                    HarvestMonths = new List<int> { 5, 6, 10, 11, 12, 1 },
+                    PlantInfo = "Start spring crops from February–April and autumn crops from August–October.",
+                    GrowingInfo = "Protect young plants from cabbage pests and keep moisture consistent.",
+                    HarvestInfo = "Harvest firm heads before they split."
                 },
-
-
-                // =================================================
-                // BROCCOLI
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Broccoli",
                     Emoji = "🥦",
-
-                    PlantMonths =
-                        new[] { 2, 3, 8, 9 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 10, 11 },
-
-                    PlantInfo =
-                        "Grow broccoli during cool periods. Avoid extreme heat during head formation.",
-
-                    HarvestInfo =
-                        "Cut the main head while the flower buds are still tightly closed."
+                    Description = "A cool-season brassica that performs best outside extreme heat.",
+                    PlantMonths = new List<int> { 2, 3, 8, 9 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 5, 6, 10, 11, 12 },
+                    PlantInfo = "Plant in early spring or late summer for an autumn crop.",
+                    GrowingInfo = "Keep plants well watered and monitor for cabbage worms and other brassica pests.",
+                    HarvestInfo = "Cut the main head while the buds are tight, before yellow flowers open."
                 },
-
-
-                // =================================================
-                // CAULIFLOWER
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Cauliflower",
                     Emoji = "🥦",
-
-                    PlantMonths =
-                        new[] { 2, 3, 8, 9 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 10, 11 },
-
-                    PlantInfo =
-                        "Cauliflower grows best during cool, stable weather.",
-
-                    HarvestInfo =
-                        "Harvest when the head is firm and compact."
+                    Description = "A cool-season brassica requiring steady growing conditions.",
+                    PlantMonths = new List<int> { 2, 3, 8, 9 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 9, 10, 11 },
+                    HarvestMonths = new List<int> { 5, 6, 10, 11, 12 },
+                    PlantInfo = "Grow as a spring or autumn crop, avoiding the strongest summer heat.",
+                    GrowingInfo = "Consistent moisture is important for forming compact heads.",
+                    HarvestInfo = "Harvest when the head is firm and compact."
                 },
-
-
-                // =================================================
-                // SPINACH
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Spinach",
                     Emoji = "🌿",
-
-                    PlantMonths =
-                        new[] { 2, 3, 9, 10, 11 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 4, 5, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Sow during cool weather. Avoid the hottest part of summer.",
-
-                    HarvestInfo =
-                        "Harvest outer leaves while they are young and tender."
+                    Description = "A cool-season leafy vegetable.",
+                    PlantMonths = new List<int> { 2, 3, 9, 10, 11 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 9, 10, 11, 12, 1 },
+                    HarvestMonths = new List<int> { 4, 5, 10, 11, 12, 1 },
+                    PlantInfo = "Sow during cool periods in early spring or autumn.",
+                    GrowingInfo = "Spinach grows quickly in cool weather but bolts during prolonged heat.",
+                    HarvestInfo = "Pick young leaves continuously or harvest mature plants."
                 },
-
-
-                // =================================================
-                // KALE
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Kale",
                     Emoji = "🥬",
-
-                    PlantMonths =
-                        new[] { 2, 3, 8, 9, 10 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Kale tolerates cooler conditions and is useful for autumn and spring growing.",
-
-                    HarvestInfo =
-                        "Pick the lower leaves regularly while allowing the central growing point to remain."
+                    Description = "A hardy leafy brassica that tolerates cool weather.",
+                    PlantMonths = new List<int> { 2, 3, 8, 9, 10 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 9, 10, 11, 12, 1 },
+                    HarvestMonths = new List<int> { 5, 6, 10, 11, 12, 1 },
+                    PlantInfo = "Plant in early spring or late summer/autumn.",
+                    GrowingInfo = "Kale can continue growing through cool weather with protection when necessary.",
+                    HarvestInfo = "Harvest the lower leaves first and allow the central growing point to continue."
                 },
-
-
-                // =================================================
-                // SWISS CHARD
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Swiss Chard",
                     Emoji = "🥬",
-
-                    PlantMonths =
-                        new[] { 3, 4, 5, 9, 10 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 6, 7, 8, 9, 10, 11 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 7, 8, 9, 10, 11 },
-
-                    PlantInfo =
-                        "Chard can be planted during much of the growing season and handles moderate heat.",
-
-                    HarvestInfo =
-                        "Harvest outer leaves while leaving the center intact."
+                    Description = "A leafy crop that tolerates more heat than spinach.",
+                    PlantMonths = new List<int> { 3, 4, 5, 9, 10 },
+                    GrowingMonths = new List<int> { 4, 5, 6, 7, 8, 9, 10, 11 },
+                    HarvestMonths = new List<int> { 5, 6, 7, 8, 9, 10, 11 },
+                    PlantInfo = "Sow in spring or early autumn.",
+                    GrowingInfo = "Keep harvesting outer leaves to encourage new growth.",
+                    HarvestInfo = "Pick individual leaves as needed throughout the growing season."
                 },
-
-
-                // =================================================
-                // ARUGULA
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Arugula",
                     Emoji = "🌿",
-
-                    PlantMonths =
-                        new[] { 3, 4, 9, 10, 11 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 4, 5, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Sow during cool periods for the best flavor and slower bolting.",
-
-                    HarvestInfo =
-                        "Harvest young leaves for a milder, more tender crop."
+                    Description = "A fast-growing cool-season leafy green.",
+                    PlantMonths = new List<int> { 3, 4, 9, 10, 11 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 4, 5, 10, 11, 12 },
+                    PlantInfo = "Sow in early spring or autumn.",
+                    GrowingInfo = "Hot weather makes arugula more likely to bolt and become strongly peppery.",
+                    HarvestInfo = "Harvest young leaves for a milder flavor."
                 },
-
-
-                // =================================================
-                // CARROT
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Carrot",
                     Emoji = "🥕",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4, 9, 10 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 7, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Sow directly into loose, stone-free soil. Keep the seedbed moist during germination.",
-
-                    HarvestInfo =
-                        "Harvest when roots reach the desired size. Loose soil makes harvesting easier."
+                    Description = "A root crop that prefers loose, stone-free soil.",
+                    PlantMonths = new List<int> { 2, 3, 4, 9, 10 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 6, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 5, 6, 7, 10, 11, 12, 1 },
+                    PlantInfo = "Sow directly into loose soil during spring or autumn.",
+                    GrowingInfo = "Keep the seedbed evenly moist during germination and avoid compacted soil.",
+                    HarvestInfo = "Harvest when roots reach the desired size."
                 },
-
-
-                // =================================================
-                // BEETROOT
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Beetroot",
                     Emoji = "🫜",
-
-                    PlantMonths =
-                        new[] { 3, 4, 5, 9, 10 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 6, 9, 10, 11 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 7, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Sow directly into loose soil during cool or moderate weather.",
-
-                    HarvestInfo =
-                        "Harvest roots once they reach a useful size while they are still tender."
+                    Description = "A reliable root crop for cool and moderate weather.",
+                    PlantMonths = new List<int> { 3, 4, 5, 9, 10 },
+                    GrowingMonths = new List<int> { 4, 5, 6, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 5, 6, 7, 10, 11, 12 },
+                    PlantInfo = "Sow directly in spring or early autumn.",
+                    GrowingInfo = "Thin seedlings so roots have enough space to develop.",
+                    HarvestInfo = "Harvest roots when they reach a useful size; young leaves are also edible."
                 },
-
-
-                // =================================================
-                // RADISH
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Radish",
                     Emoji = "🌱",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4, 9, 10, 11 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 4, 5, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Radishes are excellent for quick cool-season crops. Sow directly into the soil.",
-
-                    HarvestInfo =
-                        "Harvest promptly because mature roots can become woody or hot."
+                    Description = "A very fast-growing root crop.",
+                    PlantMonths = new List<int> { 2, 3, 4, 9, 10, 11 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 4, 5, 10, 11, 12 },
+                    PlantInfo = "Sow directly every few weeks during cool weather for continuous harvests.",
+                    GrowingInfo = "Hot weather can make radishes woody or overly spicy.",
+                    HarvestInfo = "Pull when roots reach the desired size."
                 },
-
-
-                // =================================================
-                // TURNIP
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Turnip",
                     Emoji = "🫜",
-
-                    PlantMonths =
-                        new[] { 3, 4, 8, 9, 10 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Plant during cool periods for tender roots and greens.",
-
-                    HarvestInfo =
-                        "Harvest young roots for the best texture."
+                    Description = "A cool-season root crop with edible greens.",
+                    PlantMonths = new List<int> { 3, 4, 8, 9, 10 },
+                    GrowingMonths = new List<int> { 4, 5, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 5, 6, 10, 11, 12, 1 },
+                    PlantInfo = "Plant in spring or late summer/autumn.",
+                    GrowingInfo = "Keep plants growing steadily for tender roots.",
+                    HarvestInfo = "Harvest roots before they become excessively large and woody."
                 },
-
-
-                // =================================================
-                // POTATO
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Potato",
                     Emoji = "🥔",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 6, 7 },
-
-                    HarvestMonths =
-                        new[] { 6, 7, 8 },
-
-                    PlantInfo =
-                        "Plant seed potatoes when the soil is workable and no severe frost is expected.",
-
-                    HarvestInfo =
-                        "New potatoes can be harvested earlier, while mature potatoes are harvested after the foliage dies back."
+                    Description = "A cool-season tuber crop that prefers loose soil.",
+                    PlantMonths = new List<int> { 2, 3, 4 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 6, 7 },
+                    HarvestMonths = new List<int> { 6, 7, 8 },
+                    PlantInfo = "Plant seed potatoes in late winter or spring once soil conditions allow.",
+                    GrowingInfo = "Hill soil around developing plants and avoid prolonged waterlogging.",
+                    HarvestInfo = "Harvest new potatoes earlier or wait until foliage dies back for mature storage potatoes."
                 },
-
-
-                // =================================================
-                // SWEET POTATO
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Sweet Potato",
                     Emoji = "🍠",
-
-                    PlantMonths =
-                        new[] { 4, 5 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 9, 10 },
-
-                    PlantInfo =
-                        "Plant slips only after the soil has become properly warm.",
-
-                    HarvestInfo =
-                        "Harvest before cold weather damages the plants and storage roots."
+                    Description = "A heat-loving crop with a long warm growing season.",
+                    PlantMonths = new List<int> { 5, 6 },
+                    GrowingMonths = new List<int> { 6, 7, 8, 9, 10 },
+                    HarvestMonths = new List<int> { 9, 10 },
+                    PlantInfo = "Plant slips outdoors once the soil is warm and frost is no longer a concern.",
+                    GrowingInfo = "Requires a long warm season and well-drained soil.",
+                    HarvestInfo = "Harvest before cold weather and allow roots to cure before storage."
                 },
-
-
-                // =================================================
-                // LEEK
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Leek",
-                    Emoji = "🌱",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4, 8, 9 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 6, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 6, 7, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Start leeks during cool periods and transplant when seedlings are established.",
-
-                    HarvestInfo =
-                        "Leeks can be harvested once the stems have reached a useful size."
+                    Emoji = "🧅",
+                    Description = "A hardy allium with a long growing period.",
+                    PlantMonths = new List<int> { 2, 3, 4, 8, 9 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 6, 7, 10, 11, 12, 1 },
+                    PlantInfo = "Start early spring crops or establish late-summer/autumn plantings.",
+                    GrowingInfo = "Gradually mound soil around stems if a longer white section is desired.",
+                    HarvestInfo = "Harvest when stems have reached useful thickness."
                 },
-
-
-                // =================================================
-                // PEA
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Pea",
                     Emoji = "🫛",
-
-                    PlantMonths =
-                        new[] { 2, 3, 9, 10 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 11 },
-
-                    PlantInfo =
-                        "Peas prefer cool weather. Sow before the weather becomes very hot.",
-
-                    HarvestInfo =
-                        "Harvest pods regularly while they are tender."
+                    Description = "A cool-season legume that dislikes extreme heat.",
+                    PlantMonths = new List<int> { 2, 3, 9, 10 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 9, 10, 11 },
+                    HarvestMonths = new List<int> { 5, 6, 11, 12 },
+                    PlantInfo = "Sow in early spring or autumn while temperatures are moderate.",
+                    GrowingInfo = "Provide support for climbing varieties and keep soil reasonably moist.",
+                    HarvestInfo = "Pick green pods regularly while peas are tender."
                 },
-
-
-                // =================================================
-                // GREEN BEAN
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Green Bean",
                     Emoji = "🫘",
-
-                    PlantMonths =
-                        new[] { 4, 5, 6, 7 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 6, 7, 8, 9 },
-
-                    PlantInfo =
-                        "Sow once the soil is warm. Climbing varieties need support.",
-
-                    HarvestInfo =
-                        "Pick pods frequently while they are young to encourage continued production."
+                    Description = "A warm-season legume that grows quickly.",
+                    PlantMonths = new List<int> { 4, 5, 6, 7 },
+                    GrowingMonths = new List<int> { 5, 6, 7, 8, 9 },
+                    HarvestMonths = new List<int> { 6, 7, 8, 9 },
+                    PlantInfo = "Direct sow after the soil has warmed, with repeated sowings possible through early summer.",
+                    GrowingInfo = "Provide support for climbing beans and regular water during flowering and pod formation.",
+                    HarvestInfo = "Pick pods frequently while they are young and tender."
                 },
-
-
-                // =================================================
-                // CORN
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Corn",
                     Emoji = "🌽",
-
-                    PlantMonths =
-                        new[] { 4, 5 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 7, 8, 9 },
-
-                    PlantInfo =
-                        "Plant after the soil warms. Blocks of plants improve pollination.",
-
-                    HarvestInfo =
-                        "Sweet corn is generally harvested when kernels are full and milky."
+                    Description = "A warm-season crop that needs sun and space.",
+                    PlantMonths = new List<int> { 4, 5 },
+                    GrowingMonths = new List<int> { 5, 6, 7, 8, 9 },
+                    HarvestMonths = new List<int> { 7, 8, 9 },
+                    PlantInfo = "Sow after the soil has warmed, usually April–May.",
+                    GrowingInfo = "Plant in blocks rather than one long row when possible to improve pollination.",
+                    HarvestInfo = "For sweet corn, harvest when kernels are full and milky. For dry corn, leave ears longer until kernels harden."
                 },
-
-
-                // =================================================
-                // CHICKPEA
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Chickpea",
                     Emoji = "🫘",
-
-                    PlantMonths =
-                        new[] { 3, 4 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 6, 7 },
-
-                    HarvestMonths =
-                        new[] { 7, 8 },
-
-                    PlantInfo =
-                        "Sow in well-drained soil during cool to moderate weather.",
-
-                    HarvestInfo =
-                        "Harvest green pods for fresh use or allow plants to dry for mature chickpeas."
+                    Description = "A relatively drought-tolerant cool-season legume.",
+                    PlantMonths = new List<int> { 3, 4 },
+                    GrowingMonths = new List<int> { 4, 5, 6, 7 },
+                    HarvestMonths = new List<int> { 7, 8 },
+                    PlantInfo = "Sow in early spring once soil can be worked.",
+                    GrowingInfo = "Avoid excessive watering and provide good drainage.",
+                    HarvestInfo = "For dry chickpeas, allow pods and plants to dry before harvesting."
                 },
-
-
-                // =================================================
-                // SOYBEAN
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Soybean",
                     Emoji = "🫘",
-
-                    PlantMonths =
-                        new[] { 4, 5 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 8, 9, 10 },
-
-                    PlantInfo =
-                        "Plant after the soil has warmed sufficiently.",
-
-                    HarvestInfo =
-                        "Harvest green soybeans when pods are full, or allow them to mature and dry."
+                    Description = "A warm-season legume requiring a long growing season.",
+                    PlantMonths = new List<int> { 4, 5 },
+                    GrowingMonths = new List<int> { 5, 6, 7, 8, 9 },
+                    HarvestMonths = new List<int> { 8, 9, 10 },
+                    PlantInfo = "Sow once the soil has warmed well in spring.",
+                    GrowingInfo = "Keep plants growing steadily during flowering and pod development.",
+                    HarvestInfo = "Harvest green soybeans when pods are plump, or leave them to mature for dry beans."
                 },
-
-
-                // =================================================
-                // OKRA
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Okra",
-                    Emoji = "🌱",
-
-                    PlantMonths =
-                        new[] { 4, 5 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 7, 8, 9, 10 },
-
-                    PlantInfo =
-                        "Okra needs warm soil and warm weather. Sow after the cold period has passed.",
-
-                    HarvestInfo =
-                        "Harvest young pods regularly before they become tough and fibrous."
+                    Emoji = "🌿",
+                    Description = "A heat-loving vegetable that performs well in hot summers.",
+                    PlantMonths = new List<int> { 5, 6 },
+                    GrowingMonths = new List<int> { 6, 7, 8, 9, 10 },
+                    HarvestMonths = new List<int> { 7, 8, 9, 10 },
+                    PlantInfo = "Sow after the soil becomes reliably warm.",
+                    GrowingInfo = "Okra loves heat and sunlight. Keep plants watered during very dry periods.",
+                    HarvestInfo = "Pick young pods every few days before they become tough."
                 },
-
-
-                // =================================================
-                // MELON
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Melon",
                     Emoji = "🍈",
-
-                    PlantMonths =
-                        new[] { 4, 5 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 7, 8, 9 },
-
-                    PlantInfo =
-                        "Plant in warm soil with plenty of sunlight and room for vines.",
-
-                    HarvestInfo =
-                        "Harvest when the fruit develops mature color, aroma and other signs of ripeness."
+                    Description = "A warm-season vine requiring heat and plenty of sunlight.",
+                    PlantMonths = new List<int> { 4, 5 },
+                    GrowingMonths = new List<int> { 5, 6, 7, 8, 9 },
+                    HarvestMonths = new List<int> { 7, 8, 9 },
+                    PlantInfo = "Plant after the soil has warmed in April–May.",
+                    GrowingInfo = "Provide plenty of sunlight and space for vines.",
+                    HarvestInfo = "Harvest when the fruit develops its characteristic aroma and signs of maturity."
                 },
-
-
-                // =================================================
-                // WATERMELON
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Watermelon",
                     Emoji = "🍉",
-
-                    PlantMonths =
-                        new[] { 4, 5 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 7, 8, 9 },
-
-                    PlantInfo =
-                        "Wait for warm soil and give the vines plenty of space.",
-
-                    HarvestInfo =
-                        "Harvest when the fruit shows several maturity signs, including a dried tendril and a changing ground spot."
+                    Description = "A heat-loving vine particularly suited to hot summers.",
+                    PlantMonths = new List<int> { 4, 5 },
+                    GrowingMonths = new List<int> { 5, 6, 7, 8, 9 },
+                    HarvestMonths = new List<int> { 7, 8, 9 },
+                    PlantInfo = "Sow after the soil becomes warm, usually April–May.",
+                    GrowingInfo = "Give vines plenty of room, sunlight, and adequate water during fruit development.",
+                    HarvestInfo = "Look for several maturity signs such as a dried tendril and a yellowing ground spot."
                 },
-
-
-                // =================================================
-                // BASIL
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Basil",
                     Emoji = "🌿",
-
-                    PlantMonths =
-                        new[] { 4, 5 },
-
-                    GrowingMonths =
-                        new[] { 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 6, 7, 8, 9, 10 },
-
-                    PlantInfo =
-                        "Plant after temperatures become reliably warm.",
-
-                    HarvestInfo =
-                        "Harvest leaves regularly before flowering for continued leaf production."
+                    Description = "A warm-season herb that dislikes cold temperatures.",
+                    PlantMonths = new List<int> { 4, 5, 6 },
+                    GrowingMonths = new List<int> { 5, 6, 7, 8, 9, 10 },
+                    HarvestMonths = new List<int> { 6, 7, 8, 9, 10 },
+                    PlantInfo = "Start indoors or sow outdoors after the weather becomes consistently warm.",
+                    GrowingInfo = "Pinch growing tips regularly to encourage branching and delay flowering.",
+                    HarvestInfo = "Harvest leaves throughout the warm season."
                 },
-
-
-                // =================================================
-                // PARSLEY
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Parsley",
                     Emoji = "🌿",
-
-                    PlantMonths =
-                        new[] { 2, 3, 9, 10 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 4, 5, 6, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Parsley prefers moderate temperatures and can be established in spring or autumn.",
-
-                    HarvestInfo =
-                        "Harvest outer stems first so the center can continue producing."
+                    Description = "A hardy herb that grows well during cool periods.",
+                    PlantMonths = new List<int> { 2, 3, 9, 10 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 6, 9, 10, 11, 12, 1 },
+                    HarvestMonths = new List<int> { 4, 5, 6, 10, 11, 12, 1 },
+                    PlantInfo = "Sow in spring or autumn. Germination can be slow.",
+                    GrowingInfo = "Keep the seedbed moist during germination and harvest outer stems first.",
+                    HarvestInfo = "Cut stems from the outside of the plant as needed."
                 },
-
-
-                // =================================================
-                // DILL
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Dill",
                     Emoji = "🌿",
-
-                    PlantMonths =
-                        new[] { 3, 4, 5, 9, 10 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 6, 7, 9, 10 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 7, 8, 10, 11 },
-
-                    PlantInfo =
-                        "Direct sow dill because it develops a long taproot.",
-
-                    HarvestInfo =
-                        "Harvest leaves before flowering or allow plants to flower and produce seeds."
+                    Description = "A fast-growing herb that prefers moderate temperatures.",
+                    PlantMonths = new List<int> { 3, 4, 5, 9, 10 },
+                    GrowingMonths = new List<int> { 4, 5, 6, 7, 8, 9, 10 },
+                    HarvestMonths = new List<int> { 5, 6, 7, 8, 10, 11 },
+                    PlantInfo = "Direct sow in spring or autumn.",
+                    GrowingInfo = "Avoid disturbing the deep root once established.",
+                    HarvestInfo = "Harvest leaves before heavy flowering or allow seed heads to mature."
                 },
-
-
-                // =================================================
-                // CORIANDER
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Coriander",
                     Emoji = "🌿",
-
-                    PlantMonths =
-                        new[] { 3, 4, 9, 10, 11 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11 },
-
-                    HarvestMonths =
-                        new[] { 4, 5, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Sow during cooler periods because coriander bolts quickly in strong heat.",
-
-                    HarvestInfo =
-                        "Harvest leaves young, or allow plants to flower and form seeds."
+                    Description = "A cool-season herb that bolts quickly in hot weather.",
+                    PlantMonths = new List<int> { 3, 4, 9, 10, 11 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 4, 5, 10, 11, 12 },
+                    PlantInfo = "Sow in spring or autumn rather than during peak summer heat.",
+                    GrowingInfo = "Succession sowing provides a more continuous supply of leaves.",
+                    HarvestInfo = "Harvest leaves young or allow plants to flower and produce coriander seed."
                 },
-
-
-                // =================================================
-                // FENNEL
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Fennel",
                     Emoji = "🌿",
-
-                    PlantMonths =
-                        new[] { 3, 4, 5, 9 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 6, 7, 8, 9, 10 },
-
-                    HarvestMonths =
-                        new[] { 6, 7, 8, 9, 10 },
-
-                    PlantInfo =
-                        "Give fennel plenty of space and grow it in fertile, well-drained soil.",
-
-                    HarvestInfo =
-                        "Harvest leaves and seeds as needed; bulb-forming types are harvested when the base swells."
+                    Description = "An aromatic herb with a long growing period.",
+                    PlantMonths = new List<int> { 3, 4, 5, 9 },
+                    GrowingMonths = new List<int> { 4, 5, 6, 7, 8, 9, 10 },
+                    HarvestMonths = new List<int> { 6, 7, 8, 9, 10 },
+                    PlantInfo = "Sow in spring or early autumn depending on the desired harvest.",
+                    GrowingInfo = "Give plants adequate space and sunlight.",
+                    HarvestInfo = "Harvest leaves as needed or allow seed heads to mature."
                 },
-
-
-                // =================================================
-                // MUSTARD GREENS
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Mustard Greens",
                     Emoji = "🌿",
-
-                    PlantMonths =
-                        new[] { 3, 4, 9, 10, 11 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 4, 5, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Sow during cool weather for tender leaves.",
-
-                    HarvestInfo =
-                        "Harvest young leaves regularly for the best texture and flavor."
+                    Description = "A quick-growing cool-season leafy crop.",
+                    PlantMonths = new List<int> { 3, 4, 9, 10, 11 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 4, 5, 10, 11, 12 },
+                    PlantInfo = "Sow directly during cool weather in spring or autumn.",
+                    GrowingInfo = "Hot conditions encourage bolting and stronger flavors.",
+                    HarvestInfo = "Harvest young leaves for a milder taste."
                 },
-
-
-                // =================================================
-                // PAK CHOI
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Pak Choi",
                     Emoji = "🥬",
-
-                    PlantMonths =
-                        new[] { 3, 4, 9, 10 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 9, 10, 11 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 10, 11 },
-
-                    PlantInfo =
-                        "Grow pak choi during cooler periods to reduce bolting.",
-
-                    HarvestInfo =
-                        "Harvest young plants whole or pick outer leaves as needed."
+                    Description = "A fast-growing Asian brassica that prefers cool weather.",
+                    PlantMonths = new List<int> { 3, 4, 9, 10 },
+                    GrowingMonths = new List<int> { 4, 5, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 5, 6, 10, 11, 12 },
+                    PlantInfo = "Grow in spring or autumn and avoid peak summer heat.",
+                    GrowingInfo = "Keep plants well watered for tender stems.",
+                    HarvestInfo = "Harvest young plants whole or remove outer leaves."
                 },
-
-
-                // =================================================
-                // BRUSSELS SPROUTS
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Brussels Sprouts",
                     Emoji = "🥬",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4, 7, 8 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 6, 7, 8, 9, 10, 11 },
-
-                    HarvestMonths =
-                        new[] { 10, 11, 12, 1 },
-
-                    PlantInfo =
-                        "Start early enough to give plants a long growing season before the coolest harvest period.",
-
-                    HarvestInfo =
-                        "Harvest firm sprouts from the lower part of the stem upward."
+                    Description = "A long-season brassica that prefers cool weather.",
+                    PlantMonths = new List<int> { 2, 3, 7, 8 },
+                    GrowingMonths = new List<int> { 4, 5, 6, 7, 8, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 10, 11, 12, 1 },
+                    PlantInfo = "Start plants early enough to allow a long growing period before cool-season harvest.",
+                    GrowingInfo = "Plants develop slowly and benefit from a long season with moderate temperatures.",
+                    HarvestInfo = "Harvest sprouts from the lower stem upward when they become firm."
                 },
-
-
-                // =================================================
-                // KOHLRABI
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Kohlrabi",
                     Emoji = "🥬",
-
-                    PlantMonths =
-                        new[] { 3, 4, 9, 10 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 9, 10, 11 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 10, 11 },
-
-                    PlantInfo =
-                        "Grow kohlrabi during cool weather for tender swollen stems.",
-
-                    HarvestInfo =
-                        "Harvest before the swollen stem becomes oversized and woody."
+                    Description = "A fast-growing brassica grown for its swollen stem.",
+                    PlantMonths = new List<int> { 3, 4, 9, 10 },
+                    GrowingMonths = new List<int> { 4, 5, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 5, 6, 10, 11, 12 },
+                    PlantInfo = "Sow or transplant in spring or autumn.",
+                    GrowingInfo = "Rapid growth and adequate moisture help produce tender stems.",
+                    HarvestInfo = "Harvest when the swollen stem is still young and tender."
                 },
-
-
-                // =================================================
-                // PARSNIP
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Parsnip",
-                    Emoji = "🥕",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 10, 11, 12, 1 },
-
-                    PlantInfo =
-                        "Sow directly into deep, loose soil. Germination can be slow.",
-
-                    HarvestInfo =
-                        "Parsnips are often harvested after cool weather because it can improve sweetness."
+                    Emoji = "🫜",
+                    Description = "A slow-growing root crop that tolerates cool weather.",
+                    PlantMonths = new List<int> { 2, 3, 4 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 6, 7, 8, 9, 10 },
+                    HarvestMonths = new List<int> { 10, 11, 12, 1 },
+                    PlantInfo = "Sow directly in early spring because germination is slow.",
+                    GrowingInfo = "Keep the seedbed moist during the long germination period.",
+                    HarvestInfo = "Roots can be harvested in autumn and winter."
                 },
-
-
-                // =================================================
-                // RUTABAGA
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Rutabaga",
                     Emoji = "🫜",
-
-                    PlantMonths =
-                        new[] { 7, 8, 9 },
-
-                    GrowingMonths =
-                        new[] { 8, 9, 10, 11, 12 },
-
-                    HarvestMonths =
-                        new[] { 10, 11, 12, 1 },
-
-                    PlantInfo =
-                        "Plant for an autumn and winter crop during the cooler part of the season.",
-
-                    HarvestInfo =
-                        "Harvest roots once they reach a useful size and remain tender."
+                    Description = "A cool-season root crop suited to autumn and winter harvest.",
+                    PlantMonths = new List<int> { 7, 8, 9 },
+                    GrowingMonths = new List<int> { 8, 9, 10, 11, 12, 1 },
+                    HarvestMonths = new List<int> { 10, 11, 12, 1 },
+                    PlantInfo = "Sow in late summer for an autumn/winter crop.",
+                    GrowingInfo = "Keep growth steady and protect young plants from brassica pests.",
+                    HarvestInfo = "Harvest roots once they reach a useful size."
                 },
-
-
-                // =================================================
-                // DAIKON
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Daikon",
-                    Emoji = "🥕",
-
-                    PlantMonths =
-                        new[] { 3, 4, 8, 9, 10 },
-
-                    GrowingMonths =
-                        new[] { 4, 5, 9, 10, 11 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 10, 11, 12 },
-
-                    PlantInfo =
-                        "Sow directly into deep, loose soil. Autumn sowings can work especially well.",
-
-                    HarvestInfo =
-                        "Harvest before roots become excessively large or woody."
+                    Emoji = "🫜",
+                    Description = "A fast-growing radish with long roots.",
+                    PlantMonths = new List<int> { 3, 4, 8, 9, 10 },
+                    GrowingMonths = new List<int> { 4, 5, 9, 10, 11, 12 },
+                    HarvestMonths = new List<int> { 5, 6, 10, 11, 12 },
+                    PlantInfo = "Grow in spring or autumn when temperatures are moderate.",
+                    GrowingInfo = "Loose, deep soil helps long roots develop properly.",
+                    HarvestInfo = "Harvest before roots become excessively large or woody."
                 },
-
-
-                // =================================================
-                // ARTICHOKE
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Artichoke",
                     Emoji = "🌿",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 6, 7, 8, 9 },
-
-                    HarvestMonths =
-                        new[] { 5, 6, 7, 8 },
-
-                    PlantInfo =
-                        "Artichokes need space and a long growing period.",
-
-                    HarvestInfo =
-                        "Harvest immature flower buds before they open."
+                    Description = "A perennial vegetable that needs space and a long growing season.",
+                    PlantMonths = new List<int> { 2, 3, 4 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 6, 7, 8, 9 },
+                    HarvestMonths = new List<int> { 5, 6, 7, 8 },
+                    PlantInfo = "Establish plants in late winter or spring once suitable planting conditions arrive.",
+                    GrowingInfo = "Give plants plenty of room and fertile, well-drained soil.",
+                    HarvestInfo = "Cut immature flower heads before the flowers open."
                 },
-
-
-                // =================================================
-                // ASPARAGUS
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Asparagus",
-                    Emoji = "🌱",
-
-                    PlantMonths =
-                        new[] { 2, 3, 4 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 6, 7, 8 },
-
-                    HarvestMonths =
-                        new[] { 4, 5, 6 },
-
-                    PlantInfo =
-                        "Establish asparagus carefully because a bed can remain productive for many years.",
-
-                    HarvestInfo =
-                        "Harvest young shoots during the spring harvest period, especially from established plants."
+                    Emoji = "🌿",
+                    Description = "A perennial crop that can remain productive for many years.",
+                    PlantMonths = new List<int> { 2, 3, 4 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 6, 7, 8, 9 },
+                    HarvestMonths = new List<int> { 4, 5, 6 },
+                    PlantInfo = "Establish crowns in late winter or spring in a permanent bed.",
+                    GrowingInfo = "Allow plants to develop strong fern growth after the harvest period.",
+                    HarvestInfo = "Harvest young spears during the spring harvest window without exhausting young plants."
                 },
-
-
-                // =================================================
-                // HORSERADISH
-                // =================================================
 
                 new CalendarVegetable
                 {
                     Name = "Horseradish",
                     Emoji = "🌿",
-
-                    PlantMonths =
-                        new[] { 2, 3, 10, 11 },
-
-                    GrowingMonths =
-                        new[] { 3, 4, 5, 6, 7, 8, 9, 10 },
-
-                    HarvestMonths =
-                        new[] { 10, 11, 12 },
-
-                    PlantInfo =
-                        "Plant root cuttings in deep, loose soil where the plant can remain for several years.",
-
-                    HarvestInfo =
-                        "Harvest mature roots in autumn or when the roots have reached a useful size."
+                    Description = "A hardy perennial grown mainly for its pungent roots.",
+                    PlantMonths = new List<int> { 2, 3, 10, 11 },
+                    GrowingMonths = new List<int> { 3, 4, 5, 6, 7, 8, 9, 10, 11 },
+                    HarvestMonths = new List<int> { 10, 11, 12 },
+                    PlantInfo = "Plant root pieces in late winter/early spring or autumn.",
+                    GrowingInfo = "Horseradish is vigorous and should be planted where it can remain contained.",
+                    HarvestInfo = "Harvest mature roots in autumn once the foliage begins to die back."
                 }
             };
         }
