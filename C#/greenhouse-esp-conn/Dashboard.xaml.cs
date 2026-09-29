@@ -150,13 +150,13 @@ namespace GreenhouseMonitor
         // =========================
 
         private void Measurements_Click(
-            object sender,
-            RoutedEventArgs e)
+       object sender,
+       RoutedEventArgs e)
         {
             ProfilePopup.IsOpen = false;
 
             MainFrame.Navigate(
-                new MeasurementsPage());
+                new MeasurementsPage(currentUsername));
         }
 
 

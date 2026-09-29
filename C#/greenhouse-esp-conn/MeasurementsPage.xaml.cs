@@ -1,8 +1,12 @@
-﻿using System;
+﻿using GreenhouseMonitor.Data;
+using GreenhouseMonitor.Models;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.IO.Ports;
+using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -27,6 +31,8 @@ namespace GreenhouseMonitor
         private string comPort = "COM3";
 
         private int updateInterval = 2000;
+
+        private readonly string? currentUsername;
 
         private static readonly HttpClient httpClient =
             new HttpClient();
@@ -100,197 +106,23 @@ namespace GreenhouseMonitor
 
 
         // =========================================================
-        // CROP PROFILE
-        // =========================================================
-
-        private class CropProfile
-        {
-            public string Name { get; }
-            public string Description { get; }
-
-            public float MinTemperature { get; }
-            public float MaxTemperature { get; }
-
-            public float MinHumidity { get; }
-            public float MaxHumidity { get; }
-
-            public int MinSoil { get; }
-            public int MaxSoil { get; }
-
-            public int MinLight { get; }
-            public int MaxLight { get; }
-
-
-            public CropProfile(
-                string name,
-                string description,
-                float minTemperature,
-                float maxTemperature,
-                float minHumidity,
-                float maxHumidity,
-                int minSoil,
-                int maxSoil,
-                int minLight,
-                int maxLight)
-            {
-                Name = name;
-                Description = description;
-
-                MinTemperature = minTemperature;
-                MaxTemperature = maxTemperature;
-
-                MinHumidity = minHumidity;
-                MaxHumidity = maxHumidity;
-
-                MinSoil = minSoil;
-                MaxSoil = maxSoil;
-
-                MinLight = minLight;
-                MaxLight = maxLight;
-            }
-        }
-
-
-        private readonly Dictionary<string, CropProfile> cropProfiles =
-            new Dictionary<string, CropProfile>
-            {
-                ["Tomato"] = new CropProfile(
-                    "Tomato",
-                    "Warm-season crop that prefers plenty of sunlight and consistent moisture.",
-                    18, 30,
-                    50, 70,
-                    1000, 2600,
-                    1500, 3000),
-
-                ["Cucumber"] = new CropProfile(
-                    "Cucumber",
-                    "Warm, moisture-loving crop that performs best with regular watering.",
-                    20, 30,
-                    60, 80,
-                    1200, 3000,
-                    1400, 3000),
-
-                ["Bell Pepper"] = new CropProfile(
-                    "Bell Pepper",
-                    "Warm-season crop that needs good light and moderately moist soil.",
-                    20, 30,
-                    50, 70,
-                    1000, 2500,
-                    1500, 3000),
-
-                ["Jalapeño"] = new CropProfile(
-                    "Jalapeño",
-                    "Warm pepper that prefers strong light and evenly moist soil.",
-                    20, 32,
-                    45, 70,
-                    1000, 2500,
-                    1600, 3000),
-
-                ["Eggplant"] = new CropProfile(
-                    "Eggplant",
-                    "Heat-loving crop that performs well in warm, sunny conditions.",
-                    22, 32,
-                    50, 70,
-                    1100, 2700,
-                    1700, 3000),
-
-                ["Broccoli"] = new CropProfile(
-                    "Broccoli",
-                    "Cool-season crop that prefers moderate temperatures and steady moisture.",
-                    12, 24,
-                    55, 75,
-                    1200, 2800,
-                    1000, 2600),
-
-                ["Cabbage"] = new CropProfile(
-                    "Cabbage",
-                    "Cool-season crop that prefers moist soil and moderate temperatures.",
-                    12, 24,
-                    55, 80,
-                    1200, 2800,
-                    900, 2500),
-
-                ["Lettuce"] = new CropProfile(
-                    "Lettuce",
-                    "Cool-season leafy crop that can suffer in excessive heat.",
-                    10, 22,
-                    55, 75,
-                    1200, 2800,
-                    700, 2200),
-
-                ["Spinach"] = new CropProfile(
-                    "Spinach",
-                    "Cool-loving leafy vegetable that prefers moist soil and moderate light.",
-                    8, 22,
-                    55, 75,
-                    1300, 3000,
-                    700, 2200),
-
-                ["Carrot"] = new CropProfile(
-                    "Carrot",
-                    "Root crop that needs loose soil and consistent moisture.",
-                    12, 24,
-                    50, 70,
-                    1200, 2800,
-                    1000, 2500),
-
-                ["Onion"] = new CropProfile(
-                    "Onion",
-                    "Bulb crop that prefers good sunlight and well-drained soil.",
-                    13, 27,
-                    45, 70,
-                    1000, 2600,
-                    1200, 2800),
-
-                ["Garlic"] = new CropProfile(
-                    "Garlic",
-                    "Cool-season bulb crop that prefers good drainage and moderate moisture.",
-                    10, 24,
-                    45, 70,
-                    900, 2400,
-                    1000, 2600),
-
-                ["Green Bean"] = new CropProfile(
-                    "Green Bean",
-                    "Warm-season legume that prefers sunlight and evenly moist soil.",
-                    18, 30,
-                    50, 70,
-                    1100, 2700,
-                    1400, 2900),
-
-                ["Corn"] = new CropProfile(
-                    "Corn",
-                    "Fast-growing warm-season crop that needs strong light and adequate water.",
-                    18, 32,
-                    50, 75,
-                    1300, 3000,
-                    1700, 3000),
-
-                ["Pumpkin"] = new CropProfile(
-                    "Pumpkin",
-                    "Warm-season crop requiring plenty of sunlight and consistent moisture.",
-                    18, 30,
-                    50, 75,
-                    1300, 3000,
-                    1500, 3000),
-
-                ["Radish"] = new CropProfile(
-                    "Radish",
-                    "Fast-growing cool-season root crop that prefers moderate temperatures.",
-                    10, 22,
-                    50, 70,
-                    1100, 2700,
-                    900, 2400)
-            };
-
-
-        // =========================================================
-        // CONSTRUCTOR
+        // CONSTRUCTORS
         // =========================================================
 
         public MeasurementsPage()
+            : this(null)
+        {
+        }
+
+
+        public MeasurementsPage(
+            string? username)
         {
             InitializeComponent();
+
+            currentUsername = username;
+
+            AppDbContext.EnsureGardenTable();
 
             InitializeCharts();
 
@@ -298,10 +130,13 @@ namespace GreenhouseMonitor
 
             sensorTimer = new DispatcherTimer
             {
-                Interval = TimeSpan.FromMilliseconds(updateInterval)
+                Interval =
+                    TimeSpan.FromMilliseconds(
+                        updateInterval)
             };
 
-            sensorTimer.Tick += SensorTimer_Tick;
+            sensorTimer.Tick +=
+                SensorTimer_Tick;
 
 
             ConnectionModeComboBox.SelectedIndex =
@@ -310,15 +145,17 @@ namespace GreenhouseMonitor
                     "WiFi" => 1,
                     "USB" => 2,
                     _ => 0
-
                 };
 
 
-            IpAddressTextBox.Text = ipAddress;
-            ComPortTextBox.Text = comPort;
+            IpAddressTextBox.Text =
+                ipAddress;
+
+            ComPortTextBox.Text =
+                comPort;
 
 
-            CropComboBox.SelectedIndex = 0;
+            LoadCropSelector();
 
             UpdateCropInformation();
 
@@ -327,6 +164,175 @@ namespace GreenhouseMonitor
             StartConnection();
 
             sensorTimer.Start();
+        }
+
+
+        // =========================================================
+        // CROP SELECTOR
+        // =========================================================
+
+        private void LoadCropSelector()
+        {
+            CropComboBox.Items.Clear();
+
+
+            // Built-in crops
+
+            foreach (
+                CropRequirementCatalog.CropRequirement requirement
+                in CropRequirementCatalog.All)
+            {
+                CropComboBox.Items.Add(
+                    new ComboBoxItem
+                    {
+                        Content =
+                            requirement.Name
+                    });
+            }
+
+
+            // Custom crops saved by this user
+
+            if (!string.IsNullOrWhiteSpace(
+                    currentUsername))
+            {
+                using AppDbContext db =
+                    new AppDbContext();
+
+                List<string> customNames =
+                    db.GardenCrops
+                      .AsNoTracking()
+                      .Where(c =>
+                          c.Username ==
+                          currentUsername)
+                      .Select(c => c.Name)
+                      .ToList();
+
+                HashSet<string> existingNames =
+                    new HashSet<string>(
+                        CropRequirementCatalog.All
+                            .Select(r => r.Name),
+                        StringComparer.OrdinalIgnoreCase);
+
+
+                foreach (string name in customNames)
+                {
+                    if (string.IsNullOrWhiteSpace(name))
+                        continue;
+
+                    if (existingNames.Add(name))
+                    {
+                        CropComboBox.Items.Add(
+                            new ComboBoxItem
+                            {
+                                Content = name
+                            });
+                    }
+                }
+            }
+
+
+            if (CropComboBox.Items.Count > 0)
+            {
+                CropComboBox.SelectedIndex = 0;
+            }
+        }
+
+
+        private CropRequirementCatalog.CropRequirement?
+            GetSelectedCropRequirements()
+        {
+            string cropName =
+                GetSelectedCrop();
+
+
+            // First prefer the user's saved garden crop.
+            // This allows them to customize even a built-in crop.
+
+            if (!string.IsNullOrWhiteSpace(
+                    currentUsername))
+            {
+                using AppDbContext db =
+                    new AppDbContext();
+
+                GardenCrop? savedCrop =
+                    db.GardenCrops
+                      .AsNoTracking()
+                      .Where(c =>
+                          c.Username ==
+                              currentUsername &&
+                          c.Name ==
+                              cropName)
+                      .OrderByDescending(c => c.Id)
+                      .FirstOrDefault();
+
+                if (savedCrop != null &&
+                    !RequirementsAreMissing(savedCrop))
+                {
+                    return new CropRequirementCatalog.CropRequirement
+                    {
+                        Name =
+                            savedCrop.Name,
+
+                        Description =
+                            CropRequirementCatalog.TryGet(
+                                savedCrop.Name,
+                                out CropRequirementCatalog.CropRequirement? builtIn)
+                                ? builtIn.Description
+                                : "Custom crop using your saved growing requirements.",
+
+                        MinTemperature =
+                            savedCrop.MinTemperature,
+
+                        MaxTemperature =
+                            savedCrop.MaxTemperature,
+
+                        MinHumidity =
+                            savedCrop.MinHumidity,
+
+                        MaxHumidity =
+                            savedCrop.MaxHumidity,
+
+                        MinSoil =
+                            savedCrop.MinSoil,
+
+                        MaxSoil =
+                            savedCrop.MaxSoil,
+
+                        MinLight =
+                            savedCrop.MinLight,
+
+                        MaxLight =
+                            savedCrop.MaxLight
+                    };
+                }
+            }
+
+
+            // Fall back to built-in defaults.
+
+            if (CropRequirementCatalog.TryGet(
+                    cropName,
+                    out CropRequirementCatalog.CropRequirement? requirement))
+            {
+                return requirement;
+            }
+
+            return null;
+        }
+
+
+        private static bool RequirementsAreMissing(
+            GardenCrop crop)
+        {
+            return crop.MinTemperature == 0 &&
+                   crop.MaxTemperature == 0 &&
+                   crop.MinHumidity == 0 &&
+                   crop.MaxHumidity == 0 &&
+                   crop.MinSoil == 0 &&
+                   crop.MaxSoil == 0 &&
+                   crop.MinLight == 0 &&
+                   crop.MaxLight == 0;
         }
 
 
@@ -418,7 +424,8 @@ namespace GreenhouseMonitor
         {
             return new Axis
             {
-                Labels = chartTimeLabels.ToArray()
+                Labels =
+                    chartTimeLabels.ToArray()
             };
         }
 
@@ -436,23 +443,18 @@ namespace GreenhouseMonitor
                         AppDomain.CurrentDomain.BaseDirectory,
                         "settings.json");
 
-
                 if (!File.Exists(filePath))
                     return;
 
-
                 string json =
                     File.ReadAllText(filePath);
-
 
                 AppSettings? settings =
                     JsonSerializer.Deserialize<AppSettings>(
                         json);
 
-
                 if (settings == null)
                     return;
-
 
                 connectionMode =
                     settings.ConnectionMode;
@@ -465,7 +467,6 @@ namespace GreenhouseMonitor
 
                 updateInterval =
                     settings.UpdateInterval;
-
 
                 if (updateInterval <= 0)
                     updateInterval = 2000;
@@ -488,7 +489,6 @@ namespace GreenhouseMonitor
         {
             CloseSerialPort();
 
-
             if (connectionMode == "USB")
             {
                 try
@@ -498,18 +498,18 @@ namespace GreenhouseMonitor
                             comPort,
                             115200);
 
-
                     serialPort.DataReceived +=
                         SerialPort_DataReceived;
-
 
                     serialPort.Open();
                 }
                 catch
                 {
-                    connectionMode = "Simulation";
+                    connectionMode =
+                        "Simulation";
 
-                    ConnectionModeComboBox.SelectedIndex = 0;
+                    ConnectionModeComboBox.SelectedIndex =
+                        0;
                 }
             }
         }
@@ -524,10 +524,8 @@ namespace GreenhouseMonitor
                     serialPort.DataReceived -=
                         SerialPort_DataReceived;
 
-
                     if (serialPort.IsOpen)
                         serialPort.Close();
-
 
                     serialPort.Dispose();
 
@@ -565,18 +563,25 @@ namespace GreenhouseMonitor
                 new SensorData
                 {
                     Temperature =
-                        random.Next(22, 33),
+                        random.Next(
+                            22,
+                            33),
 
                     Humidity =
-                        random.Next(40, 81),
+                        random.Next(
+                            40,
+                            81),
 
                     Soil =
-                        random.Next(1000, 4000),
+                        random.Next(
+                            1000,
+                            4000),
 
                     Light =
-                        random.Next(500, 3000)
+                        random.Next(
+                            500,
+                            3000)
                 };
-
 
             UpdateUI(data);
         }
@@ -589,10 +594,9 @@ namespace GreenhouseMonitor
                 string url =
                     $"http://{ipAddress}/data";
 
-
                 string json =
-                    await httpClient.GetStringAsync(url);
-
+                    await httpClient.GetStringAsync(
+                        url);
 
                 SensorData? data =
                     JsonSerializer.Deserialize<SensorData>(
@@ -601,7 +605,6 @@ namespace GreenhouseMonitor
                         {
                             PropertyNameCaseInsensitive = true
                         });
-
 
                 if (data != null)
                 {
@@ -613,10 +616,9 @@ namespace GreenhouseMonitor
                 StatusText.Text =
                     "CONNECTION ERROR";
 
-
                 StatusText.Foreground =
-                    new SolidColorBrush(Colors.Red);
-
+                    new SolidColorBrush(
+                        Colors.Red);
 
                 AdviceText.Text =
                     "Unable to receive data from the selected connection.";
@@ -655,7 +657,6 @@ namespace GreenhouseMonitor
                 string line =
                     serialPort?.ReadLine() ?? "";
 
-
                 Dispatcher.Invoke(() =>
                 {
                     ParseSerialData(line);
@@ -667,10 +668,10 @@ namespace GreenhouseMonitor
         }
 
 
-        private void ParseSerialData(string line)
+        private void ParseSerialData(
+            string line)
         {
             line = line.Trim();
-
 
             if (line.StartsWith(
                 "Temperature:",
@@ -678,8 +679,8 @@ namespace GreenhouseMonitor
             {
                 string value =
                     line.Substring(
-                        "Temperature:".Length).Trim();
-
+                        "Temperature:".Length)
+                        .Trim();
 
                 if (float.TryParse(
                     value,
@@ -698,8 +699,8 @@ namespace GreenhouseMonitor
             {
                 string value =
                     line.Substring(
-                        "Humidity:".Length).Trim();
-
+                        "Humidity:".Length)
+                        .Trim();
 
                 if (float.TryParse(
                     value,
@@ -718,8 +719,8 @@ namespace GreenhouseMonitor
             {
                 string value =
                     line.Substring(
-                        "Soil:".Length).Trim();
-
+                        "Soil:".Length)
+                        .Trim();
 
                 if (int.TryParse(
                     value,
@@ -738,8 +739,8 @@ namespace GreenhouseMonitor
             {
                 string value =
                     line.Substring(
-                        "Light:".Length).Trim();
-
+                        "Light:".Length)
+                        .Trim();
 
                 if (int.TryParse(
                     value,
@@ -775,9 +776,7 @@ namespace GreenhouseMonitor
                             serialDataState.Light
                     };
 
-
                 UpdateUI(data);
-
 
                 serialDataState =
                     new SerialDataState();
@@ -789,35 +788,34 @@ namespace GreenhouseMonitor
         // UPDATE UI
         // =========================================================
 
-        private void UpdateUI(SensorData data)
+        private void UpdateUI(
+            SensorData data)
         {
-            latestSensorData = data;
-
+            latestSensorData =
+                data;
 
             TemperatureValue.Text =
                 $"{data.Temperature:F1} °C";
 
-
             HumidityValue.Text =
                 $"{data.Humidity:F1} %";
-
 
             SoilValue.Text =
                 data.Soil.ToString();
 
-
             LightValue.Text =
                 data.Light.ToString();
 
+            EvaluateCropConditions(
+                data);
 
-            EvaluateCropConditions(data);
-
-            AddMeasurementToHistory(data);
+            AddMeasurementToHistory(
+                data);
         }
 
 
         // =========================================================
-        // MEASUREMENT HISTORY
+        // HISTORY
         // =========================================================
 
         private void AddMeasurementToHistory(
@@ -826,7 +824,8 @@ namespace GreenhouseMonitor
             MeasurementRecord record =
                 new MeasurementRecord
                 {
-                    Time = DateTime.Now,
+                    Time =
+                        DateTime.Now,
 
                     Temperature =
                         data.Temperature,
@@ -844,9 +843,9 @@ namespace GreenhouseMonitor
                         GetCurrentCondition(data)
                 };
 
-
-            measurementHistory.Insert(0, record);
-
+            measurementHistory.Insert(
+                0,
+                record);
 
             if (measurementHistory.Count >
                 MaxHistoryRecords)
@@ -854,7 +853,6 @@ namespace GreenhouseMonitor
                 measurementHistory.RemoveAt(
                     measurementHistory.Count - 1);
             }
-
 
             UpdateHistoryUI();
 
@@ -865,63 +863,61 @@ namespace GreenhouseMonitor
         private string GetCurrentCondition(
             SensorData data)
         {
-            string cropName =
-                GetSelectedCrop();
+            CropRequirementCatalog.CropRequirement?
+                crop =
+                    GetSelectedCropRequirements();
 
-
-            if (!cropProfiles.TryGetValue(
-                cropName,
-                out CropProfile? crop))
+            if (crop == null)
             {
                 return "UNKNOWN";
             }
 
-
             int problems = 0;
 
-
-            if (data.Temperature < crop.MinTemperature ||
-                data.Temperature > crop.MaxTemperature)
+            if (data.Temperature <
+                    crop.MinTemperature ||
+                data.Temperature >
+                    crop.MaxTemperature)
             {
                 problems++;
             }
 
-
-            if (data.Humidity < crop.MinHumidity ||
-                data.Humidity > crop.MaxHumidity)
+            if (data.Humidity <
+                    crop.MinHumidity ||
+                data.Humidity >
+                    crop.MaxHumidity)
             {
                 problems++;
             }
 
-
-            if (data.Soil < crop.MinSoil ||
-                data.Soil > crop.MaxSoil)
+            if (data.Soil <
+                    crop.MinSoil ||
+                data.Soil >
+                    crop.MaxSoil)
             {
                 problems++;
             }
 
-
-            if (data.Light < crop.MinLight ||
-                data.Light > crop.MaxLight)
+            if (data.Light <
+                    crop.MinLight ||
+                data.Light >
+                    crop.MaxLight)
             {
                 problems++;
             }
-
 
             if (problems == 0)
                 return "GOOD";
 
-
             if (problems == 1)
                 return "NEEDS ATTENTION";
-
 
             return "UNSUITABLE";
         }
 
 
         // =========================================================
-        // UPDATE CHARTS
+        // CHARTS
         // =========================================================
 
         private void UpdateCharts()
@@ -933,18 +929,14 @@ namespace GreenhouseMonitor
 
             chartTimeLabels.Clear();
 
-
-            // History is newest first.
-            // Charts should display oldest -> newest.
-
-            for (int i =
-                measurementHistory.Count - 1;
+            for (
+                int i =
+                    measurementHistory.Count - 1;
                 i >= 0;
                 i--)
             {
                 MeasurementRecord record =
                     measurementHistory[i];
-
 
                 temperatureValues.Add(
                     record.Temperature);
@@ -958,9 +950,9 @@ namespace GreenhouseMonitor
                 lightValues.Add(
                     record.Light);
 
-
                 chartTimeLabels.Add(
-                    record.Time.ToString("HH:mm:ss"));
+                    record.Time.ToString(
+                        "HH:mm:ss"));
             }
 
 
@@ -970,20 +962,17 @@ namespace GreenhouseMonitor
                     CreateTimeAxis()
                 };
 
-
             HumidityChart.XAxes =
                 new Axis[]
                 {
                     CreateTimeAxis()
                 };
 
-
             SoilChart.XAxes =
                 new Axis[]
                 {
                     CreateTimeAxis()
                 };
-
 
             LightChart.XAxes =
                 new Axis[]
@@ -1013,7 +1002,6 @@ namespace GreenhouseMonitor
         {
             MeasurementHistoryItems.Items.Clear();
 
-
             if (measurementHistory.Count == 0)
             {
                 HistoryInfoText.Text =
@@ -1022,22 +1010,25 @@ namespace GreenhouseMonitor
                 return;
             }
 
-
             HistoryInfoText.Text =
                 $"{measurementHistory.Count} measurement(s) recorded. " +
                 $"Keeping the latest {MaxHistoryRecords} readings.";
 
 
-            foreach (MeasurementRecord record
-                     in measurementHistory)
+            foreach (
+                MeasurementRecord record
+                in measurementHistory)
             {
                 Grid row =
                     new Grid
                     {
                         Margin =
-                            new Thickness(0, 1, 0, 0)
+                            new Thickness(
+                                0,
+                                1,
+                                0,
+                                0)
                     };
-
 
                 row.ColumnDefinitions.Add(
                     new ColumnDefinition
@@ -1046,6 +1037,12 @@ namespace GreenhouseMonitor
                             new GridLength(150)
                     });
 
+                row.ColumnDefinitions.Add(
+                    new ColumnDefinition
+                    {
+                        Width =
+                            new GridLength(120)
+                    });
 
                 row.ColumnDefinitions.Add(
                     new ColumnDefinition
@@ -1054,7 +1051,6 @@ namespace GreenhouseMonitor
                             new GridLength(120)
                     });
 
-
                 row.ColumnDefinitions.Add(
                     new ColumnDefinition
                     {
@@ -1062,22 +1058,12 @@ namespace GreenhouseMonitor
                             new GridLength(120)
                     });
 
-
                 row.ColumnDefinitions.Add(
                     new ColumnDefinition
                     {
                         Width =
                             new GridLength(120)
                     });
-
-
-                row.ColumnDefinitions.Add(
-                    new ColumnDefinition
-                    {
-                        Width =
-                            new GridLength(120)
-                    });
-
 
                 row.ColumnDefinitions.Add(
                     new ColumnDefinition
@@ -1091,41 +1077,37 @@ namespace GreenhouseMonitor
 
                 AddHistoryCell(
                     row,
-                    record.Time.ToString("HH:mm:ss"),
+                    record.Time.ToString(
+                        "HH:mm:ss"),
                     0);
-
 
                 AddHistoryCell(
                     row,
                     $"{record.Temperature:F1} °C",
                     1);
 
-
                 AddHistoryCell(
                     row,
                     $"{record.Humidity:F1} %",
                     2);
-
 
                 AddHistoryCell(
                     row,
                     record.Soil.ToString(),
                     3);
 
-
                 AddHistoryCell(
                     row,
                     record.Light.ToString(),
                     4);
-
 
                 AddConditionCell(
                     row,
                     record.Condition,
                     5);
 
-
-                MeasurementHistoryItems.Items.Add(row);
+                MeasurementHistoryItems.Items.Add(
+                    row);
             }
         }
 
@@ -1140,19 +1122,27 @@ namespace GreenhouseMonitor
                 {
                     BorderBrush =
                         FindResource(
-                            "BorderBrush") as Brush,
+                            "BorderBrush")
+                            as Brush,
 
                     BorderThickness =
                         new Thickness(
-                            0, 0, 1, 1),
+                            0,
+                            0,
+                            1,
+                            1),
 
                     Padding =
                         new Thickness(
-                            10, 8, 10, 8),
+                            10,
+                            8,
+                            10,
+                            8),
 
                     Background =
                         FindResource(
-                            "CardBackground") as Brush
+                            "CardBackground")
+                            as Brush
                 };
 
 
@@ -1163,22 +1153,22 @@ namespace GreenhouseMonitor
 
                     Foreground =
                         FindResource(
-                            "AppForeground") as Brush,
+                            "AppForeground")
+                            as Brush,
 
                     VerticalAlignment =
                         VerticalAlignment.Center
                 };
 
-
-            border.Child = textBlock;
-
+            border.Child =
+                textBlock;
 
             Grid.SetColumn(
                 border,
                 column);
 
-
-            row.Children.Add(border);
+            row.Children.Add(
+                border);
         }
 
 
@@ -1192,26 +1182,35 @@ namespace GreenhouseMonitor
                 {
                     BorderBrush =
                         FindResource(
-                            "BorderBrush") as Brush,
+                            "BorderBrush")
+                            as Brush,
 
                     BorderThickness =
                         new Thickness(
-                            0, 0, 1, 1),
+                            0,
+                            0,
+                            1,
+                            1),
 
                     Padding =
                         new Thickness(
-                            10, 8, 10, 8),
+                            10,
+                            8,
+                            10,
+                            8),
 
                     Background =
                         FindResource(
-                            "CardBackground") as Brush
+                            "CardBackground")
+                            as Brush
                 };
 
 
             TextBlock textBlock =
                 new TextBlock
                 {
-                    Text = condition,
+                    Text =
+                        condition,
 
                     FontWeight =
                         FontWeights.SemiBold,
@@ -1227,8 +1226,9 @@ namespace GreenhouseMonitor
                     new SolidColorBrush(
                         Colors.Green);
             }
-            else if (condition ==
-                     "NEEDS ATTENTION")
+            else if (
+                condition ==
+                "NEEDS ATTENTION")
             {
                 textBlock.Foreground =
                     new SolidColorBrush(
@@ -1242,15 +1242,15 @@ namespace GreenhouseMonitor
             }
 
 
-            border.Child = textBlock;
-
+            border.Child =
+                textBlock;
 
             Grid.SetColumn(
                 border,
                 column);
 
-
-            row.Children.Add(border);
+            row.Children.Add(
+                border);
         }
 
 
@@ -1273,14 +1273,34 @@ namespace GreenhouseMonitor
         private void EvaluateCropConditions(
             SensorData data)
         {
-            string cropName =
-                GetSelectedCrop();
+            CropRequirementCatalog.CropRequirement?
+                crop =
+                    GetSelectedCropRequirements();
 
-
-            if (!cropProfiles.TryGetValue(
-                cropName,
-                out CropProfile? crop))
+            if (crop == null)
             {
+                TemperatureStatus.Text =
+                    "No requirements";
+
+                HumidityStatus.Text =
+                    "No requirements";
+
+                SoilStatus.Text =
+                    "No requirements";
+
+                LightStatus.Text =
+                    "No requirements";
+
+                StatusText.Text =
+                    "UNKNOWN";
+
+                StatusText.Foreground =
+                    new SolidColorBrush(
+                        Colors.DarkOrange);
+
+                AdviceText.Text =
+                    "Set growing requirements for this crop in My Garden.";
+
                 return;
             }
 
@@ -1293,48 +1313,38 @@ namespace GreenhouseMonitor
                     data.Temperature,
                     crop.MinTemperature,
                     crop.MaxTemperature,
-                    "Temperature",
                     out bool temperatureGood);
-
 
             string humidityResult =
                 EvaluateRange(
                     data.Humidity,
                     crop.MinHumidity,
                     crop.MaxHumidity,
-                    "Humidity",
                     out bool humidityGood);
-
 
             string soilResult =
                 EvaluateRange(
                     data.Soil,
                     crop.MinSoil,
                     crop.MaxSoil,
-                    "Soil moisture",
                     out bool soilGood);
-
 
             string lightResult =
                 EvaluateRange(
                     data.Light,
                     crop.MinLight,
                     crop.MaxLight,
-                    "Light",
                     out bool lightGood);
 
 
             TemperatureStatus.Text =
                 temperatureResult;
 
-
             HumidityStatus.Text =
                 humidityResult;
 
-
             SoilStatus.Text =
                 soilResult;
-
 
             LightStatus.Text =
                 lightResult;
@@ -1344,16 +1354,13 @@ namespace GreenhouseMonitor
                 TemperatureStatus,
                 temperatureGood);
 
-
             SetStatusColor(
                 HumidityStatus,
                 humidityGood);
 
-
             SetStatusColor(
                 SoilStatus,
                 soilGood);
-
 
             SetStatusColor(
                 LightStatus,
@@ -1363,14 +1370,11 @@ namespace GreenhouseMonitor
             if (!temperatureGood)
                 problems++;
 
-
             if (!humidityGood)
                 problems++;
 
-
             if (!soilGood)
                 problems++;
-
 
             if (!lightGood)
                 problems++;
@@ -1381,11 +1385,9 @@ namespace GreenhouseMonitor
                 StatusText.Text =
                     "GOOD";
 
-
                 StatusText.Foreground =
                     new SolidColorBrush(
                         Colors.Green);
-
 
                 AdviceText.Text =
                     $"Current conditions are suitable for {crop.Name}.";
@@ -1395,11 +1397,9 @@ namespace GreenhouseMonitor
                 StatusText.Text =
                     "NEEDS ATTENTION";
 
-
                 StatusText.Foreground =
                     new SolidColorBrush(
                         Colors.DarkOrange);
-
 
                 AdviceText.Text =
                     GetCropAdvice(
@@ -1411,11 +1411,9 @@ namespace GreenhouseMonitor
                 StatusText.Text =
                     "UNSUITABLE";
 
-
                 StatusText.Foreground =
                     new SolidColorBrush(
                         Colors.Red);
-
 
                 AdviceText.Text =
                     GetCropAdvice(
@@ -1429,13 +1427,11 @@ namespace GreenhouseMonitor
             float value,
             float minimum,
             float maximum,
-            string name,
             out bool good)
         {
             if (value < minimum)
             {
                 good = false;
-
 
                 return
                     $"⚠ Low • preferred {minimum:0.#}–{maximum:0.#}";
@@ -1446,7 +1442,6 @@ namespace GreenhouseMonitor
             {
                 good = false;
 
-
                 return
                     $"⚠ High • preferred {minimum:0.#}–{maximum:0.#}";
             }
@@ -1454,14 +1449,13 @@ namespace GreenhouseMonitor
 
             good = true;
 
-
             return
                 $"✓ Suitable • {minimum:0.#}–{maximum:0.#}";
         }
 
 
         private string GetCropAdvice(
-            CropProfile crop,
+            CropRequirementCatalog.CropRequirement crop,
             SensorData data)
         {
             List<string> problems =
@@ -1474,8 +1468,9 @@ namespace GreenhouseMonitor
                 problems.Add(
                     "temperature is below the preferred range");
             }
-            else if (data.Temperature >
-                     crop.MaxTemperature)
+            else if (
+                data.Temperature >
+                crop.MaxTemperature)
             {
                 problems.Add(
                     "temperature is above the preferred range");
@@ -1488,8 +1483,9 @@ namespace GreenhouseMonitor
                 problems.Add(
                     "humidity is low");
             }
-            else if (data.Humidity >
-                     crop.MaxHumidity)
+            else if (
+                data.Humidity >
+                crop.MaxHumidity)
             {
                 problems.Add(
                     "humidity is high");
@@ -1502,8 +1498,9 @@ namespace GreenhouseMonitor
                 problems.Add(
                     "soil moisture is low");
             }
-            else if (data.Soil >
-                     crop.MaxSoil)
+            else if (
+                data.Soil >
+                crop.MaxSoil)
             {
                 problems.Add(
                     "soil moisture is high");
@@ -1516,8 +1513,9 @@ namespace GreenhouseMonitor
                 problems.Add(
                     "light level is low");
             }
-            else if (data.Light >
-                     crop.MaxLight)
+            else if (
+                data.Light >
+                crop.MaxLight)
             {
                 problems.Add(
                     "light level is high");
@@ -1533,7 +1531,9 @@ namespace GreenhouseMonitor
 
             return
                 $"{crop.Name}: " +
-                string.Join(", ", problems) +
+                string.Join(
+                    ", ",
+                    problems) +
                 ".";
         }
 
@@ -1565,7 +1565,6 @@ namespace GreenhouseMonitor
                        ?? "Tomato";
             }
 
-
             return "Tomato";
         }
 
@@ -1576,16 +1575,23 @@ namespace GreenhouseMonitor
                 GetSelectedCrop();
 
 
-            if (cropProfiles.TryGetValue(
-                cropName,
-                out CropProfile? crop))
+            if (CropRequirementCatalog.TryGet(
+                    cropName,
+                    out CropRequirementCatalog.CropRequirement? crop))
             {
                 SelectedCropText.Text =
                     crop.Name;
 
-
                 CropDescriptionText.Text =
                     crop.Description;
+            }
+            else
+            {
+                SelectedCropText.Text =
+                    cropName;
+
+                CropDescriptionText.Text =
+                    "Custom crop using your saved growing requirements.";
             }
 
 
@@ -1603,7 +1609,6 @@ namespace GreenhouseMonitor
         {
             if (!IsLoaded)
                 return;
-
 
             UpdateCropInformation();
         }
@@ -1628,14 +1633,11 @@ namespace GreenhouseMonitor
                     item.Content?.ToString()
                     ?? "Simulation";
 
-
                 ipAddress =
                     IpAddressTextBox.Text.Trim();
 
-
                 comPort =
                     ComPortTextBox.Text.Trim();
-
 
                 StartConnection();
             }

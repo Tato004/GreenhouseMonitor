@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace GreenhouseMonitor.Models
@@ -34,6 +33,25 @@ namespace GreenhouseMonitor.Models
         public int PlantCount { get; set; }
 
         public string ImagePath { get; set; } = string.Empty;
+
+        // =========================
+        // GROWING REQUIREMENTS
+        // =========================
+
+        public float MinTemperature { get; set; }
+
+        public float MaxTemperature { get; set; }
+
+        public float MinHumidity { get; set; }
+
+        public float MaxHumidity { get; set; }
+
+        public int MinSoil { get; set; }
+
+        public int MaxSoil { get; set; }
+
+        public int MinLight { get; set; }
+
+        public int MaxLight { get; set; }
     }
 }
-

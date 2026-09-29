@@ -41,13 +41,36 @@ public partial class MyGardenPage : Page
         {
             List<GardenCrop> savedCrops =
                 db.GardenCrops
-                  .AsNoTracking()
-                  .Where(c => c.Username == currentUsername)
+                  .Where(c =>
+                      c.Username == currentUsername)
                   .OrderByDescending(c => c.Id)
                   .ToList();
 
+            bool databaseChanged = false;
+
+            foreach (GardenCrop crop in savedCrops)
+            {
+                if (RequirementsAreMissing(crop) &&
+                    CropRequirementCatalog.TryGet(
+                        crop.Name,
+                        out CropRequirementCatalog.CropRequirement? requirement))
+                {
+                    ApplyRequirementDefaults(
+                        crop,
+                        requirement);
+
+                    databaseChanged = true;
+                }
+            }
+
+            if (databaseChanged)
+            {
+                db.SaveChanges();
+            }
+
             crops.AddRange(savedCrops);
         }
+
 
         CropItems.Items.Clear();
 
@@ -56,31 +79,38 @@ public partial class MyGardenPage : Page
 
         if (crops.Count == 0)
         {
-            TextBlock emptyMessage = new TextBlock
-            {
-                Text =
-                    "🌱  No crops added yet.\n\n" +
-                    "Click “+ Add Crop” to add your first vegetable.",
+            TextBlock emptyMessage =
+                new TextBlock
+                {
+                    Text =
+                        "🌱  No crops added yet.\n\n" +
+                        "Click “+ Add Crop” to add your first vegetable.",
 
-                FontSize = 17,
+                    FontSize = 17,
 
-                Foreground =
-                    (Brush)FindResource("SecondaryText"),
+                    Foreground =
+                        (Brush)FindResource(
+                            "SecondaryText"),
 
-                TextAlignment =
-                    TextAlignment.Center,
+                    TextAlignment =
+                        TextAlignment.Center,
 
-                HorizontalAlignment =
-                    HorizontalAlignment.Center,
+                    HorizontalAlignment =
+                        HorizontalAlignment.Center,
 
-                VerticalAlignment =
-                    VerticalAlignment.Center,
+                    VerticalAlignment =
+                        VerticalAlignment.Center,
 
-                Margin =
-                    new Thickness(20, 30, 20, 30)
-            };
+                    Margin =
+                        new Thickness(
+                            20,
+                            30,
+                            20,
+                            30)
+                };
 
-            CropItems.Items.Add(emptyMessage);
+            CropItems.Items.Add(
+                emptyMessage);
         }
         else
         {
@@ -130,6 +160,54 @@ public partial class MyGardenPage : Page
 
 
     // =========================
+    // REQUIREMENT REPAIR
+    // =========================
+
+    private static bool RequirementsAreMissing(
+        GardenCrop crop)
+    {
+        return crop.MinTemperature == 0 &&
+               crop.MaxTemperature == 0 &&
+               crop.MinHumidity == 0 &&
+               crop.MaxHumidity == 0 &&
+               crop.MinSoil == 0 &&
+               crop.MaxSoil == 0 &&
+               crop.MinLight == 0 &&
+               crop.MaxLight == 0;
+    }
+
+
+    private static void ApplyRequirementDefaults(
+        GardenCrop crop,
+        CropRequirementCatalog.CropRequirement requirement)
+    {
+        crop.MinTemperature =
+            requirement.MinTemperature;
+
+        crop.MaxTemperature =
+            requirement.MaxTemperature;
+
+        crop.MinHumidity =
+            requirement.MinHumidity;
+
+        crop.MaxHumidity =
+            requirement.MaxHumidity;
+
+        crop.MinSoil =
+            requirement.MinSoil;
+
+        crop.MaxSoil =
+            requirement.MaxSoil;
+
+        crop.MinLight =
+            requirement.MinLight;
+
+        crop.MaxLight =
+            requirement.MaxLight;
+    }
+
+
+    // =========================
     // CREATE CROP CARD
     // =========================
 
@@ -169,9 +247,7 @@ public partial class MyGardenPage : Page
             new StackPanel();
 
 
-        // =========================
         // IMAGE
-        // =========================
 
         Border imageContainer =
             new Border
@@ -188,7 +264,8 @@ public partial class MyGardenPage : Page
                 ClipToBounds = true,
 
                 Background =
-                    (Brush)FindResource("InputBackground")
+                    (Brush)FindResource(
+                        "InputBackground")
             };
 
         Grid imageGrid =
@@ -232,13 +309,15 @@ public partial class MyGardenPage : Page
                 bitmap.CacheOption =
                     BitmapCacheOption.OnLoad;
 
-                bitmap.DecodePixelWidth = 700;
+                bitmap.DecodePixelWidth =
+                    700;
 
                 bitmap.EndInit();
 
                 bitmap.Freeze();
 
-                image.Source = bitmap;
+                image.Source =
+                    bitmap;
 
                 imageLoaded = true;
             }
@@ -278,9 +357,7 @@ public partial class MyGardenPage : Page
             imageContainer);
 
 
-        // =========================
         // DETAILS
-        // =========================
 
         StackPanel details =
             new StackPanel
@@ -330,9 +407,7 @@ public partial class MyGardenPage : Page
         details.Children.Add(variety);
 
 
-        // =========================
         // STAGE / STATUS
-        // =========================
 
         Grid information =
             new Grid();
@@ -364,7 +439,9 @@ public partial class MyGardenPage : Page
             {
                 Text = "STAGE",
                 FontSize = 10,
-                FontWeight = FontWeights.Bold,
+
+                FontWeight =
+                    FontWeights.Bold,
 
                 Foreground =
                     (Brush)FindResource(
@@ -407,8 +484,11 @@ public partial class MyGardenPage : Page
             new TextBlock
             {
                 Text = "STATUS",
+
                 FontSize = 10,
-                FontWeight = FontWeights.Bold,
+
+                FontWeight =
+                    FontWeights.Bold,
 
                 Foreground =
                     (Brush)FindResource(
@@ -419,6 +499,7 @@ public partial class MyGardenPage : Page
             new TextBlock
             {
                 Text = crop.Status,
+
                 FontSize = 14,
 
                 Foreground =
@@ -447,9 +528,7 @@ public partial class MyGardenPage : Page
             information);
 
 
-        // =========================
-        // NUMBER OF PLANTS
-        // =========================
+        // PLANTS
 
         TextBlock plants =
             new TextBlock
@@ -476,9 +555,7 @@ public partial class MyGardenPage : Page
         details.Children.Add(plants);
 
 
-        // =========================
-        // PLANTING DATE
-        // =========================
+        // DATE
 
         TextBlock planted =
             new TextBlock
@@ -503,9 +580,81 @@ public partial class MyGardenPage : Page
         details.Children.Add(planted);
 
 
-        // =========================
-        // ACTION BUTTONS
-        // =========================
+        // REQUIREMENTS
+
+        TextBlock requirementsHeader =
+            new TextBlock
+            {
+                Text = "TARGET CONDITIONS",
+
+                FontSize = 10,
+
+                FontWeight =
+                    FontWeights.Bold,
+
+                Foreground =
+                    (Brush)FindResource(
+                        "SecondaryText"),
+
+                Margin =
+                    new Thickness(
+                        0,
+                        14,
+                        0,
+                        3)
+            };
+
+        details.Children.Add(
+            requirementsHeader);
+
+
+        TextBlock requirements =
+            new TextBlock
+            {
+                Text =
+                    $"🌡 {crop.MinTemperature:0.#}–{crop.MaxTemperature:0.#} °C   " +
+                    $"💧 {crop.MinHumidity:0.#}–{crop.MaxHumidity:0.#}%",
+
+                FontSize = 12,
+
+                Foreground =
+                    (Brush)FindResource(
+                        "AppForeground"),
+
+                TextWrapping =
+                    TextWrapping.Wrap
+            };
+
+        details.Children.Add(
+            requirements);
+
+
+        TextBlock sensorTargets =
+            new TextBlock
+            {
+                Text =
+                    $"🌱 Soil {crop.MinSoil}–{crop.MaxSoil}   " +
+                    $"☀ Light {crop.MinLight}–{crop.MaxLight}",
+
+                FontSize = 11,
+
+                Foreground =
+                    (Brush)FindResource(
+                        "SecondaryText"),
+
+                Margin =
+                    new Thickness(
+                        0,
+                        4,
+                        0,
+                        0)
+            };
+
+        details.Children.Add(
+            sensorTargets);
+
+
+        // ACTIONS
 
         Grid actions =
             new Grid
@@ -631,8 +780,8 @@ public partial class MyGardenPage : Page
         actions.Children.Add(
             deleteButton);
 
-
-        details.Children.Add(actions);
+        details.Children.Add(
+            actions);
 
         content.Children.Add(details);
 
@@ -675,6 +824,7 @@ public partial class MyGardenPage : Page
         GardenCropResult resultData =
             window.CropResult;
 
+
         using (AppDbContext db =
                new AppDbContext())
         {
@@ -703,7 +853,31 @@ public partial class MyGardenPage : Page
                         resultData.PlantCount,
 
                     ImagePath =
-                        resultData.ImagePath
+                        resultData.ImagePath,
+
+                    MinTemperature =
+                        resultData.MinTemperature,
+
+                    MaxTemperature =
+                        resultData.MaxTemperature,
+
+                    MinHumidity =
+                        resultData.MinHumidity,
+
+                    MaxHumidity =
+                        resultData.MaxHumidity,
+
+                    MinSoil =
+                        resultData.MinSoil,
+
+                    MaxSoil =
+                        resultData.MaxSoil,
+
+                    MinLight =
+                        resultData.MinLight,
+
+                    MaxLight =
+                        resultData.MaxLight
                 };
 
             db.GardenCrops.Add(crop);
@@ -761,6 +935,7 @@ public partial class MyGardenPage : Page
         GardenCropResult resultData =
             window.CropResult;
 
+
         using (AppDbContext db =
                new AppDbContext())
         {
@@ -795,6 +970,30 @@ public partial class MyGardenPage : Page
 
             existingCrop.ImagePath =
                 resultData.ImagePath;
+
+            existingCrop.MinTemperature =
+                resultData.MinTemperature;
+
+            existingCrop.MaxTemperature =
+                resultData.MaxTemperature;
+
+            existingCrop.MinHumidity =
+                resultData.MinHumidity;
+
+            existingCrop.MaxHumidity =
+                resultData.MaxHumidity;
+
+            existingCrop.MinSoil =
+                resultData.MinSoil;
+
+            existingCrop.MaxSoil =
+                resultData.MaxSoil;
+
+            existingCrop.MinLight =
+                resultData.MinLight;
+
+            existingCrop.MaxLight =
+                resultData.MaxLight;
 
             db.SaveChanges();
         }
@@ -832,10 +1031,12 @@ public partial class MyGardenPage : Page
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
 
-        if (confirmation != MessageBoxResult.Yes)
+        if (confirmation !=
+            MessageBoxResult.Yes)
         {
             return;
         }
+
 
         using (AppDbContext db =
                new AppDbContext())
@@ -860,4 +1061,3 @@ public partial class MyGardenPage : Page
         LoadCrops();
     }
 }
-
