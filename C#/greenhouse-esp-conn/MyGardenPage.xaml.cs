@@ -1,4 +1,7 @@
-﻿using System;
+﻿using GreenhouseMonitor.Data;
+using GreenhouseMonitor.Models;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Windows;
@@ -10,57 +13,86 @@ namespace GreenhouseMonitor;
 
 public partial class MyGardenPage : Page
 {
-    private readonly List<GardenCrop> crops = new()
-    {
-        new GardenCrop
-        {
-            Name = "Tomato",
-            Variety = "Roma",
-            PlantingDate = new DateTime(2026, 5, 10),
-            Stage = "Growing",
-            Status = "Healthy",
-            PlantCount = 10,
-            ImagePath = "Images/tomato.jpg"
-        },
+    private readonly string currentUsername;
 
-        new GardenCrop
-        {
-            Name = "Cucumber",
-            Variety = "Green Cucumber",
-            PlantingDate = new DateTime(2026, 5, 15),
-            Stage = "Growing",
-            Status = "Healthy",
-            PlantCount = 8,
-            ImagePath = "Images/cucumber.jpg"
-        },
+    private readonly List<GardenCrop> crops = new();
 
-        new GardenCrop
-        {
-            Name = "Bell Pepper",
-            Variety = "Bell Pepper",
-            PlantingDate = new DateTime(2026, 5, 12),
-            Stage = "Growing",
-            Status = "Healthy",
-            PlantCount = 12,
-            ImagePath = "Images/bell pepper.jpg"
-        }
-    };
-
-    public MyGardenPage()
+    public MyGardenPage(string username)
     {
         InitializeComponent();
+
+        currentUsername = username;
+
+        AppDbContext.EnsureGardenTable();
+
         LoadCrops();
     }
 
+
+    // =========================
+    // LOAD CROPS
+    // =========================
+
     private void LoadCrops()
     {
+        crops.Clear();
+
+        using (AppDbContext db = new AppDbContext())
+        {
+            List<GardenCrop> savedCrops =
+                db.GardenCrops
+                  .AsNoTracking()
+                  .Where(c => c.Username == currentUsername)
+                  .OrderByDescending(c => c.Id)
+                  .ToList();
+
+            crops.AddRange(savedCrops);
+        }
+
         CropItems.Items.Clear();
 
-        foreach (GardenCrop crop in crops)
+
+        // EMPTY STATE
+
+        if (crops.Count == 0)
         {
-            CropItems.Items.Add(
-                CreateCropCard(crop));
+            TextBlock emptyMessage = new TextBlock
+            {
+                Text =
+                    "🌱  No crops added yet.\n\n" +
+                    "Click “+ Add Crop” to add your first vegetable.",
+
+                FontSize = 17,
+
+                Foreground =
+                    (Brush)FindResource("SecondaryText"),
+
+                TextAlignment =
+                    TextAlignment.Center,
+
+                HorizontalAlignment =
+                    HorizontalAlignment.Center,
+
+                VerticalAlignment =
+                    VerticalAlignment.Center,
+
+                Margin =
+                    new Thickness(20, 30, 20, 30)
+            };
+
+            CropItems.Items.Add(emptyMessage);
         }
+        else
+        {
+            foreach (GardenCrop crop in crops)
+            {
+                CropItems.Items.Add(
+                    CreateCropCard(crop));
+            }
+        }
+
+
+        // OVERVIEW
 
         TotalCropsText.Text =
             crops.Count.ToString();
@@ -97,49 +129,82 @@ public partial class MyGardenPage : Page
     }
 
 
-    private Border CreateCropCard(GardenCrop crop)
+    // =========================
+    // CREATE CROP CARD
+    // =========================
+
+    private Border CreateCropCard(
+        GardenCrop crop)
     {
-        Border card = new Border
-        {
-            Width = 330,
-            Margin = new Thickness(0, 0, 15, 15),
-            Padding = new Thickness(0),
-            CornerRadius = new CornerRadius(14),
-            BorderThickness = new Thickness(1),
-            BorderBrush =
-                (Brush)FindResource("BorderBrush"),
-            Background =
-                (Brush)FindResource("CardBackground")
-        };
+        Border card =
+            new Border
+            {
+                Width = 330,
+
+                Margin =
+                    new Thickness(
+                        0,
+                        0,
+                        15,
+                        15),
+
+                Padding =
+                    new Thickness(0),
+
+                CornerRadius =
+                    new CornerRadius(14),
+
+                BorderThickness =
+                    new Thickness(1),
+
+                BorderBrush =
+                    (Brush)FindResource("BorderBrush"),
+
+                Background =
+                    (Brush)FindResource("CardBackground")
+            };
+
 
         StackPanel content =
             new StackPanel();
 
 
+        // =========================
         // IMAGE
+        // =========================
 
         Border imageContainer =
             new Border
             {
                 Height = 175,
+
                 CornerRadius =
-                    new CornerRadius(14, 14, 0, 0),
+                    new CornerRadius(
+                        14,
+                        14,
+                        0,
+                        0),
+
                 ClipToBounds = true,
+
                 Background =
                     (Brush)FindResource("InputBackground")
             };
 
-        Grid imageGrid = new Grid();
+        Grid imageGrid =
+            new Grid();
 
         Image image =
             new Image
             {
-                Stretch = Stretch.UniformToFill
+                Stretch =
+                    Stretch.UniformToFill
             };
 
         bool imageLoaded = false;
 
-        if (!string.IsNullOrWhiteSpace(crop.ImagePath))
+        if (!string.IsNullOrWhiteSpace(
+                crop.ImagePath))
         {
             try
             {
@@ -194,8 +259,10 @@ public partial class MyGardenPage : Page
                 {
                     Text = "🌱",
                     FontSize = 55,
+
                     HorizontalAlignment =
                         HorizontalAlignment.Center,
+
                     VerticalAlignment =
                         VerticalAlignment.Center
                 };
@@ -211,12 +278,15 @@ public partial class MyGardenPage : Page
             imageContainer);
 
 
+        // =========================
         // DETAILS
+        // =========================
 
         StackPanel details =
             new StackPanel
             {
-                Margin = new Thickness(18)
+                Margin =
+                    new Thickness(18)
             };
 
 
@@ -224,10 +294,15 @@ public partial class MyGardenPage : Page
             new TextBlock
             {
                 Text = crop.Name,
+
                 FontSize = 21,
-                FontWeight = FontWeights.Bold,
+
+                FontWeight =
+                    FontWeights.Bold,
+
                 Foreground =
-                    (Brush)FindResource("AppForeground")
+                    (Brush)FindResource(
+                        "AppForeground")
             };
 
         details.Children.Add(name);
@@ -237,17 +312,27 @@ public partial class MyGardenPage : Page
             new TextBlock
             {
                 Text = crop.Variety,
+
                 FontSize = 13,
+
                 Foreground =
-                    (Brush)FindResource("SecondaryText"),
+                    (Brush)FindResource(
+                        "SecondaryText"),
+
                 Margin =
-                    new Thickness(0, 3, 0, 14)
+                    new Thickness(
+                        0,
+                        3,
+                        0,
+                        14)
             };
 
         details.Children.Add(variety);
 
 
+        // =========================
         // STAGE / STATUS
+        // =========================
 
         Grid information =
             new Grid();
@@ -279,8 +364,8 @@ public partial class MyGardenPage : Page
             {
                 Text = "STAGE",
                 FontSize = 10,
-                FontWeight =
-                    FontWeights.Bold,
+                FontWeight = FontWeights.Bold,
+
                 Foreground =
                     (Brush)FindResource(
                         "SecondaryText")
@@ -291,16 +376,20 @@ public partial class MyGardenPage : Page
             {
                 Text = crop.Stage,
                 FontSize = 14,
+
                 Foreground =
                     (Brush)FindResource(
                         "AppForeground"),
+
                 Margin =
-                    new Thickness(0, 3, 0, 0)
+                    new Thickness(
+                        0,
+                        3,
+                        0,
+                        0)
             };
 
-        stagePanel.Children.Add(
-            stageTitle);
-
+        stagePanel.Children.Add(stageTitle);
         stagePanel.Children.Add(stage);
 
         Grid.SetColumn(
@@ -319,8 +408,8 @@ public partial class MyGardenPage : Page
             {
                 Text = "STATUS",
                 FontSize = 10,
-                FontWeight =
-                    FontWeights.Bold,
+                FontWeight = FontWeights.Bold,
+
                 Foreground =
                     (Brush)FindResource(
                         "SecondaryText")
@@ -331,16 +420,20 @@ public partial class MyGardenPage : Page
             {
                 Text = crop.Status,
                 FontSize = 14,
+
                 Foreground =
                     (Brush)FindResource(
                         "AccentBrush"),
+
                 Margin =
-                    new Thickness(0, 3, 0, 0)
+                    new Thickness(
+                        0,
+                        3,
+                        0,
+                        0)
             };
 
-        statusPanel.Children.Add(
-            statusTitle);
-
+        statusPanel.Children.Add(statusTitle);
         statusPanel.Children.Add(status);
 
         Grid.SetColumn(
@@ -354,7 +447,9 @@ public partial class MyGardenPage : Page
             information);
 
 
-        // PLANTS
+        // =========================
+        // NUMBER OF PLANTS
+        // =========================
 
         TextBlock plants =
             new TextBlock
@@ -363,37 +458,186 @@ public partial class MyGardenPage : Page
                     crop.PlantCount == 1
                         ? "1 plant"
                         : $"{crop.PlantCount} plants",
+
                 FontSize = 12,
+
                 Foreground =
                     (Brush)FindResource(
                         "SecondaryText"),
+
                 Margin =
-                    new Thickness(0, 14, 0, 0)
+                    new Thickness(
+                        0,
+                        14,
+                        0,
+                        0)
             };
 
         details.Children.Add(plants);
 
 
-        // DATE
+        // =========================
+        // PLANTING DATE
+        // =========================
 
         TextBlock planted =
             new TextBlock
             {
                 Text =
                     $"Planted {crop.PlantingDate:dd MMM yyyy}",
+
                 FontSize = 12,
+
                 Foreground =
                     (Brush)FindResource(
                         "SecondaryText"),
+
                 Margin =
-                    new Thickness(0, 5, 0, 0)
+                    new Thickness(
+                        0,
+                        5,
+                        0,
+                        0)
             };
 
         details.Children.Add(planted);
 
+
+        // =========================
+        // ACTION BUTTONS
+        // =========================
+
+        Grid actions =
+            new Grid
+            {
+                Margin =
+                    new Thickness(
+                        0,
+                        18,
+                        0,
+                        0)
+            };
+
+        actions.ColumnDefinitions.Add(
+            new ColumnDefinition
+            {
+                Width =
+                    new GridLength(
+                        1,
+                        GridUnitType.Star)
+            });
+
+        actions.ColumnDefinitions.Add(
+            new ColumnDefinition
+            {
+                Width =
+                    new GridLength(
+                        1,
+                        GridUnitType.Star)
+            });
+
+
+        Button editButton =
+            new Button
+            {
+                Content = "✏  Edit",
+
+                Tag = crop.Id,
+
+                Height = 36,
+
+                Margin =
+                    new Thickness(
+                        0,
+                        0,
+                        5,
+                        0),
+
+                Padding =
+                    new Thickness(
+                        8,
+                        4,
+                        8,
+                        4),
+
+                Background =
+                    Brushes.Transparent,
+
+                Foreground =
+                    (Brush)FindResource(
+                        "AppForeground"),
+
+                BorderBrush =
+                    (Brush)FindResource(
+                        "BorderBrush")
+            };
+
+        editButton.Click +=
+            EditCropButton_Click;
+
+        Grid.SetColumn(
+            editButton,
+            0);
+
+        actions.Children.Add(
+            editButton);
+
+
+        Button deleteButton =
+            new Button
+            {
+                Content = "🗑  Delete",
+
+                Tag = crop.Id,
+
+                Height = 36,
+
+                Margin =
+                    new Thickness(
+                        5,
+                        0,
+                        0,
+                        0),
+
+                Padding =
+                    new Thickness(
+                        8,
+                        4,
+                        8,
+                        4),
+
+                Background =
+                    Brushes.Transparent,
+
+                Foreground =
+                    new SolidColorBrush(
+                        Color.FromRgb(
+                            198,
+                            40,
+                            40)),
+
+                BorderBrush =
+                    (Brush)FindResource(
+                        "BorderBrush")
+            };
+
+        deleteButton.Click +=
+            DeleteCropButton_Click;
+
+        Grid.SetColumn(
+            deleteButton,
+            1);
+
+        actions.Children.Add(
+            deleteButton);
+
+
+        details.Children.Add(actions);
+
         content.Children.Add(details);
 
-        card.Child = content;
+        card.Child =
+            content;
 
         return card;
     }
@@ -415,7 +659,8 @@ public partial class MyGardenPage : Page
 
         if (owner != null)
         {
-            window.Owner = owner;
+            window.Owner =
+                owner;
         }
 
         bool? result =
@@ -430,37 +675,189 @@ public partial class MyGardenPage : Page
         GardenCropResult resultData =
             window.CropResult;
 
-        crops.Add(
-            new GardenCrop
-            {
-                Name = resultData.Name,
-                Variety = resultData.Variety,
-                PlantingDate =
-                    resultData.PlantingDate,
-                Stage = resultData.Stage,
-                Status = resultData.Status,
-                PlantCount =
-                    resultData.PlantCount,
-                ImagePath =
-                    resultData.ImagePath
-            });
+        using (AppDbContext db =
+               new AppDbContext())
+        {
+            GardenCrop crop =
+                new GardenCrop
+                {
+                    Username =
+                        currentUsername,
+
+                    Name =
+                        resultData.Name,
+
+                    Variety =
+                        resultData.Variety,
+
+                    PlantingDate =
+                        resultData.PlantingDate,
+
+                    Stage =
+                        resultData.Stage,
+
+                    Status =
+                        resultData.Status,
+
+                    PlantCount =
+                        resultData.PlantCount,
+
+                    ImagePath =
+                        resultData.ImagePath
+                };
+
+            db.GardenCrops.Add(crop);
+
+            db.SaveChanges();
+        }
 
         LoadCrops();
     }
 
 
     // =========================
-    // CROP MODEL
+    // EDIT CROP
     // =========================
 
-    private class GardenCrop
+    private void EditCropButton_Click(
+        object sender,
+        RoutedEventArgs e)
     {
-        public string Name { get; set; } = "";
-        public string Variety { get; set; } = "";
-        public DateTime PlantingDate { get; set; }
-        public string Stage { get; set; } = "";
-        public string Status { get; set; } = "";
-        public int PlantCount { get; set; }
-        public string ImagePath { get; set; } = "";
+        if (sender is not Button button ||
+            button.Tag is not int cropId)
+        {
+            return;
+        }
+
+        GardenCrop? crop =
+            crops.Find(c => c.Id == cropId);
+
+        if (crop == null)
+        {
+            return;
+        }
+
+        AddCropWindow window =
+            new AddCropWindow(crop);
+
+        Window? owner =
+            Window.GetWindow(this);
+
+        if (owner != null)
+        {
+            window.Owner =
+                owner;
+        }
+
+        bool? result =
+            window.ShowDialog();
+
+        if (result != true ||
+            window.CropResult == null)
+        {
+            return;
+        }
+
+        GardenCropResult resultData =
+            window.CropResult;
+
+        using (AppDbContext db =
+               new AppDbContext())
+        {
+            GardenCrop? existingCrop =
+                db.GardenCrops.FirstOrDefault(
+                    c =>
+                        c.Id == cropId &&
+                        c.Username == currentUsername);
+
+            if (existingCrop == null)
+            {
+                return;
+            }
+
+            existingCrop.Name =
+                resultData.Name;
+
+            existingCrop.Variety =
+                resultData.Variety;
+
+            existingCrop.PlantingDate =
+                resultData.PlantingDate;
+
+            existingCrop.Stage =
+                resultData.Stage;
+
+            existingCrop.Status =
+                resultData.Status;
+
+            existingCrop.PlantCount =
+                resultData.PlantCount;
+
+            existingCrop.ImagePath =
+                resultData.ImagePath;
+
+            db.SaveChanges();
+        }
+
+        LoadCrops();
+    }
+
+
+    // =========================
+    // DELETE CROP
+    // =========================
+
+    private void DeleteCropButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        if (sender is not Button button ||
+            button.Tag is not int cropId)
+        {
+            return;
+        }
+
+        GardenCrop? crop =
+            crops.Find(c => c.Id == cropId);
+
+        if (crop == null)
+        {
+            return;
+        }
+
+        MessageBoxResult confirmation =
+            MessageBox.Show(
+                $"Are you sure you want to delete \"{crop.Name}\" from your garden?",
+                "Delete Crop",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+        if (confirmation != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        using (AppDbContext db =
+               new AppDbContext())
+        {
+            GardenCrop? existingCrop =
+                db.GardenCrops.FirstOrDefault(
+                    c =>
+                        c.Id == cropId &&
+                        c.Username == currentUsername);
+
+            if (existingCrop == null)
+            {
+                return;
+            }
+
+            db.GardenCrops.Remove(
+                existingCrop);
+
+            db.SaveChanges();
+        }
+
+        LoadCrops();
     }
 }
+

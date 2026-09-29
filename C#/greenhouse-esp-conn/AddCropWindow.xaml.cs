@@ -1,4 +1,5 @@
-﻿using Microsoft.Win32;
+﻿using GreenhouseMonitor.Models;
+using Microsoft.Win32;
 using System;
 using System.Windows;
 using System.Windows.Controls;
@@ -9,16 +10,110 @@ public partial class AddCropWindow : Window
 {
     public GardenCropResult? CropResult { get; private set; }
 
+
+    // =========================
+    // ADD MODE
+    // =========================
+
     public AddCropWindow()
     {
         InitializeComponent();
 
-        PlantingDatePicker.SelectedDate = DateTime.Today;
-
-        StageComboBox.SelectedIndex = 1;   // Growing
-        StatusComboBox.SelectedIndex = 0;  // Healthy
-        PresetCropComboBox.SelectedIndex = 0;
+        SetupDefaults();
     }
+
+
+    // =========================
+    // EDIT MODE
+    // =========================
+
+    public AddCropWindow(GardenCrop crop)
+    {
+        InitializeComponent();
+
+        SetupDefaults();
+
+        Title =
+            "Edit Crop";
+
+        WindowTitleText.Text =
+            "✏  Edit Crop";
+
+        WindowSubtitleText.Text =
+            "Update the information for this crop.";
+
+        SaveCropButton.Content =
+            "Save Changes";
+
+
+        // Existing crop data
+
+        CropNameTextBox.Text =
+            crop.Name;
+
+        VarietyTextBox.Text =
+            crop.Variety;
+
+        PlantingDatePicker.SelectedDate =
+            crop.PlantingDate;
+
+        PlantCountTextBox.Text =
+            crop.PlantCount.ToString();
+
+        ImagePathTextBox.Text =
+            crop.ImagePath;
+
+
+        // Growth stage
+
+        SelectComboBoxItem(
+            StageComboBox,
+            crop.Stage);
+
+
+        // Status
+
+        SelectComboBoxItem(
+            StatusComboBox,
+            crop.Status);
+
+
+        // Preset vegetable
+
+        bool presetFound =
+            SelectPresetCrop(
+                crop.Name);
+
+        if (!presetFound)
+        {
+            PresetCropComboBox.SelectedIndex = 0;
+        }
+    }
+
+
+    // =========================
+    // DEFAULTS
+    // =========================
+
+    private void SetupDefaults()
+    {
+        PlantingDatePicker.SelectedDate =
+            DateTime.Today;
+
+        StageComboBox.SelectedIndex =
+            1; // Growing
+
+        StatusComboBox.SelectedIndex =
+            0; // Healthy
+
+        PresetCropComboBox.SelectedIndex =
+            0;
+    }
+
+
+    // =========================
+    // PRESET CROP
+    // =========================
 
     private void PresetCropComboBox_SelectionChanged(
         object sender,
@@ -29,25 +124,98 @@ public partial class AddCropWindow : Window
             item.Content is string selectedCrop &&
             selectedCrop != "Choose vegetable...")
         {
-            CropNameTextBox.Text = selectedCrop;
+            CropNameTextBox.Text =
+                selectedCrop;
         }
     }
+
+
+    private bool SelectPresetCrop(
+        string cropName)
+    {
+        for (int i = 0;
+             i < PresetCropComboBox.Items.Count;
+             i++)
+        {
+            if (PresetCropComboBox.Items[i]
+                is ComboBoxItem item &&
+                item.Content is string name &&
+                string.Equals(
+                    name,
+                    cropName,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                PresetCropComboBox.SelectedIndex =
+                    i;
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    // =========================
+    // SELECT COMBO ITEM
+    // =========================
+
+    private static void SelectComboBoxItem(
+        ComboBox comboBox,
+        string value)
+    {
+        for (int i = 0;
+             i < comboBox.Items.Count;
+             i++)
+        {
+            if (comboBox.Items[i]
+                is ComboBoxItem item &&
+                item.Content is string text &&
+                string.Equals(
+                    text,
+                    value,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                comboBox.SelectedIndex =
+                    i;
+
+                return;
+            }
+        }
+
+        comboBox.SelectedIndex = 0;
+    }
+
+
+    // =========================
+    // IMAGE
+    // =========================
 
     private void BrowseImageButton_Click(
         object sender,
         RoutedEventArgs e)
     {
-        OpenFileDialog dialog = new OpenFileDialog
-        {
-            Title = "Select Crop Image",
-            Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.webp"
-        };
+        OpenFileDialog dialog =
+            new OpenFileDialog
+            {
+                Title =
+                    "Select Crop Image",
+
+                Filter =
+                    "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.webp"
+            };
 
         if (dialog.ShowDialog(this) == true)
         {
-            ImagePathTextBox.Text = dialog.FileName;
+            ImagePathTextBox.Text =
+                dialog.FileName;
         }
     }
+
+
+    // =========================
+    // CANCEL
+    // =========================
 
     private void CancelButton_Click(
         object sender,
@@ -56,11 +224,17 @@ public partial class AddCropWindow : Window
         DialogResult = false;
     }
 
+
+    // =========================
+    // SAVE / ADD
+    // =========================
+
     private void AddCropButton_Click(
         object sender,
         RoutedEventArgs e)
     {
-        string name = CropNameTextBox.Text.Trim();
+        string name =
+            CropNameTextBox.Text.Trim();
 
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -71,11 +245,14 @@ public partial class AddCropWindow : Window
                 MessageBoxImage.Warning);
 
             CropNameTextBox.Focus();
+
             return;
         }
 
+
         string variety =
             VarietyTextBox.Text.Trim();
+
 
         int plantCount = 1;
 
@@ -91,8 +268,10 @@ public partial class AddCropWindow : Window
                 MessageBoxImage.Warning);
 
             PlantCountTextBox.Focus();
+
             return;
         }
+
 
         string stage =
             StageComboBox.Text.Trim();
@@ -100,31 +279,39 @@ public partial class AddCropWindow : Window
         string status =
             StatusComboBox.Text.Trim();
 
-        CropResult = new GardenCropResult
-        {
-            Name = name,
 
-            Variety = string.IsNullOrWhiteSpace(variety)
-                ? "Unspecified variety"
-                : variety,
+        CropResult =
+            new GardenCropResult
+            {
+                Name =
+                    name,
 
-            PlantingDate =
-                PlantingDatePicker.SelectedDate
-                ?? DateTime.Today,
+                Variety =
+                    string.IsNullOrWhiteSpace(variety)
+                        ? "Unspecified variety"
+                        : variety,
 
-            Stage = string.IsNullOrWhiteSpace(stage)
-                ? "Growing"
-                : stage,
+                PlantingDate =
+                    PlantingDatePicker.SelectedDate
+                    ?? DateTime.Today,
 
-            Status = string.IsNullOrWhiteSpace(status)
-                ? "Healthy"
-                : status,
+                Stage =
+                    string.IsNullOrWhiteSpace(stage)
+                        ? "Growing"
+                        : stage,
 
-            PlantCount = plantCount,
+                Status =
+                    string.IsNullOrWhiteSpace(status)
+                        ? "Healthy"
+                        : status,
 
-            ImagePath =
-                ImagePathTextBox.Text.Trim()
-        };
+                PlantCount =
+                    plantCount,
+
+                ImagePath =
+                    ImagePathTextBox.Text.Trim()
+            };
+
 
         DialogResult = true;
     }
@@ -134,10 +321,17 @@ public partial class AddCropWindow : Window
 public class GardenCropResult
 {
     public string Name { get; set; } = "";
+
     public string Variety { get; set; } = "";
+
     public DateTime PlantingDate { get; set; }
+
     public string Stage { get; set; } = "";
+
     public string Status { get; set; } = "";
+
     public int PlantCount { get; set; }
+
     public string ImagePath { get; set; } = "";
 }
+

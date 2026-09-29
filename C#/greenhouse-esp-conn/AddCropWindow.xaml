@@ -28,12 +28,14 @@
             <StackPanel Grid.Row="0"
                         Margin="0,0,0,24">
 
-                <TextBlock Text="🌱 Add New Crop"
+                <TextBlock x:Name="WindowTitleText"
+                           Text="🌱 Add New Crop"
                            FontSize="28"
                            FontWeight="Bold"
                            Foreground="{DynamicResource AppForeground}"/>
 
-                <TextBlock Text="Choose an existing vegetable or enter your own."
+                <TextBlock x:Name="WindowSubtitleText"
+                           Text="Choose an existing vegetable or enter your own."
                            FontSize="14"
                            Foreground="{DynamicResource SecondaryText}"
                            Margin="0,5,0,0"/>
@@ -58,6 +60,7 @@
                         <ColumnDefinition Width="10"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
+
 
                     <!-- EXISTING VEGETABLE -->
 
@@ -248,6 +251,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
+
                     <Button Content="Cancel"
                             Grid.Column="0"
                             Width="120"
@@ -257,7 +261,9 @@
                             BorderBrush="{DynamicResource BorderBrush}"
                             Click="CancelButton_Click"/>
 
-                    <Button Content="Add Crop"
+
+                    <Button x:Name="SaveCropButton"
+                            Content="Add Crop"
                             Grid.Column="1"
                             Width="130"
                             Click="AddCropButton_Click"/>
@@ -271,3 +277,4 @@
     </ScrollViewer>
 
 </Window>
+

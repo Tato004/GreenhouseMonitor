@@ -9,6 +9,8 @@ namespace GreenhouseMonitor.Data
     {
         public DbSet<User> Users { get; set; }
 
+        public DbSet<GardenCrop> GardenCrops { get; set; }
+
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder)
         {
@@ -24,6 +26,8 @@ namespace GreenhouseMonitor.Data
         protected override void OnModelCreating(
             ModelBuilder modelBuilder)
         {
+            // USER
+
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Username)
                 .IsUnique();
@@ -31,6 +35,59 @@ namespace GreenhouseMonitor.Data
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
+
+
+            // GARDEN CROP
+
+            modelBuilder.Entity<GardenCrop>()
+                .ToTable("GardenCrops");
+
+            modelBuilder.Entity<GardenCrop>()
+                .HasIndex(c => c.Username);
+        }
+
+
+        // =========================
+        // GARDEN TABLE INITIALIZATION
+        // =========================
+
+        public static void EnsureGardenTable()
+        {
+            using AppDbContext context =
+                new AppDbContext();
+
+            context.Database.ExecuteSqlRaw(
+                """
+                CREATE TABLE IF NOT EXISTS GardenCrops
+                (
+                    Id INTEGER NOT NULL
+                        CONSTRAINT PK_GardenCrops
+                        PRIMARY KEY AUTOINCREMENT,
+
+                    Username TEXT NOT NULL,
+
+                    Name TEXT NOT NULL,
+
+                    Variety TEXT NOT NULL,
+
+                    PlantingDate TEXT NOT NULL,
+
+                    Stage TEXT NOT NULL,
+
+                    Status TEXT NOT NULL,
+
+                    PlantCount INTEGER NOT NULL,
+
+                    ImagePath TEXT NOT NULL
+                );
+                """);
+
+            context.Database.ExecuteSqlRaw(
+                """
+                CREATE INDEX IF NOT EXISTS IX_GardenCrops_Username
+                ON GardenCrops (Username);
+                """);
         }
     }
 }
+
