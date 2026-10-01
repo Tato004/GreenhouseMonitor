@@ -22,15 +22,23 @@ namespace GreenhouseMonitor
     public partial class MeasurementsPage : Page
     {
         private readonly DispatcherTimer sensorTimer;
-        private readonly Random random = new Random();
+
+        private readonly Random random =
+            new Random();
 
         private SerialPort? serialPort;
-        private string connectionMode = "Simulation";
 
-        private string ipAddress = "192.168.1.100";
-        private string comPort = "COM3";
+        private string connectionMode =
+            "Simulation";
 
-        private int updateInterval = 2000;
+        private string ipAddress =
+            "192.168.1.100";
+
+        private string comPort =
+            "COM3";
+
+        private int updateInterval =
+            2000;
 
         private readonly string? currentUsername;
 
@@ -39,8 +47,14 @@ namespace GreenhouseMonitor
 
         private SensorData? latestSensorData;
 
-        private readonly List<MeasurementRecord> measurementHistory =
-            new List<MeasurementRecord>();
+
+        // =========================================================
+        // IN-MEMORY HISTORY
+        // =========================================================
+
+        private readonly List<MeasurementRecord>
+            measurementHistory =
+                new List<MeasurementRecord>();
 
         private const int MaxHistoryRecords = 100;
 
@@ -49,20 +63,25 @@ namespace GreenhouseMonitor
         // CHART DATA
         // =========================================================
 
-        private readonly ObservableCollection<double> temperatureValues =
-            new ObservableCollection<double>();
+        private readonly ObservableCollection<double>
+            temperatureValues =
+                new ObservableCollection<double>();
 
-        private readonly ObservableCollection<double> humidityValues =
-            new ObservableCollection<double>();
+        private readonly ObservableCollection<double>
+            humidityValues =
+                new ObservableCollection<double>();
 
-        private readonly ObservableCollection<double> soilValues =
-            new ObservableCollection<double>();
+        private readonly ObservableCollection<double>
+            soilValues =
+                new ObservableCollection<double>();
 
-        private readonly ObservableCollection<double> lightValues =
-            new ObservableCollection<double>();
+        private readonly ObservableCollection<double>
+            lightValues =
+                new ObservableCollection<double>();
 
-        private readonly List<string> chartTimeLabels =
-            new List<string>();
+        private readonly List<string>
+            chartTimeLabels =
+                new List<string>();
 
 
         // =========================================================
@@ -72,10 +91,15 @@ namespace GreenhouseMonitor
         private class SensorData
         {
             public float Temperature { get; set; }
+
             public float Humidity { get; set; }
+
             public int Soil { get; set; }
+
             public int Light { get; set; }
-            public string Status { get; set; } = "GOOD";
+
+            public string Status { get; set; } =
+                "GOOD";
         }
 
 
@@ -91,17 +115,30 @@ namespace GreenhouseMonitor
 
             public int Light { get; set; }
 
-            public string Condition { get; set; } = "GOOD";
+            public string Condition { get; set; } =
+                "GOOD";
+
+            public string CropName { get; set; } =
+                string.Empty;
         }
 
 
         private class AppSettings
         {
-            public string Theme { get; set; } = "Light";
-            public int UpdateInterval { get; set; } = 2000;
-            public string ConnectionMode { get; set; } = "Simulation";
-            public string IPAddress { get; set; } = "192.168.1.100";
-            public string COMPort { get; set; } = "COM3";
+            public string Theme { get; set; } =
+                "Light";
+
+            public int UpdateInterval { get; set; } =
+                2000;
+
+            public string ConnectionMode { get; set; } =
+                "Simulation";
+
+            public string IPAddress { get; set; } =
+                "192.168.1.100";
+
+            public string COMPort { get; set; } =
+                "COM3";
         }
 
 
@@ -120,7 +157,8 @@ namespace GreenhouseMonitor
         {
             InitializeComponent();
 
-            currentUsername = username;
+            currentUsername =
+                username;
 
             AppDbContext.EnsureGardenTable();
 
@@ -128,12 +166,14 @@ namespace GreenhouseMonitor
 
             LoadSettings();
 
-            sensorTimer = new DispatcherTimer
-            {
-                Interval =
-                    TimeSpan.FromMilliseconds(
-                        updateInterval)
-            };
+
+            sensorTimer =
+                new DispatcherTimer
+                {
+                    Interval =
+                        TimeSpan.FromMilliseconds(
+                            updateInterval)
+                };
 
             sensorTimer.Tick +=
                 SensorTimer_Tick;
@@ -159,7 +199,16 @@ namespace GreenhouseMonitor
 
             UpdateCropInformation();
 
+
+            // Load saved measurements before
+            // starting the sensor.
+            LoadMeasurementHistory();
+
+
             UpdateHistoryUI();
+
+            UpdateCharts();
+
 
             StartConnection();
 
@@ -208,6 +257,7 @@ namespace GreenhouseMonitor
                       .Select(c => c.Name)
                       .ToList();
 
+
                 HashSet<string> existingNames =
                     new HashSet<string>(
                         CropRequirementCatalog.All
@@ -247,7 +297,6 @@ namespace GreenhouseMonitor
 
 
             // First prefer the user's saved garden crop.
-            // This allows them to customize even a built-in crop.
 
             if (!string.IsNullOrWhiteSpace(
                     currentUsername))
@@ -266,8 +315,10 @@ namespace GreenhouseMonitor
                       .OrderByDescending(c => c.Id)
                       .FirstOrDefault();
 
+
                 if (savedCrop != null &&
-                    !RequirementsAreMissing(savedCrop))
+                    !RequirementsAreMissing(
+                        savedCrop))
                 {
                     return new CropRequirementCatalog.CropRequirement
                     {
@@ -317,6 +368,7 @@ namespace GreenhouseMonitor
             {
                 return requirement;
             }
+
 
             return null;
         }
@@ -443,18 +495,23 @@ namespace GreenhouseMonitor
                         AppDomain.CurrentDomain.BaseDirectory,
                         "settings.json");
 
+
                 if (!File.Exists(filePath))
                     return;
 
+
                 string json =
                     File.ReadAllText(filePath);
+
 
                 AppSettings? settings =
                     JsonSerializer.Deserialize<AppSettings>(
                         json);
 
+
                 if (settings == null)
                     return;
+
 
                 connectionMode =
                     settings.ConnectionMode;
@@ -468,15 +525,23 @@ namespace GreenhouseMonitor
                 updateInterval =
                     settings.UpdateInterval;
 
+
                 if (updateInterval <= 0)
                     updateInterval = 2000;
             }
             catch
             {
-                connectionMode = "Simulation";
-                ipAddress = "192.168.1.100";
-                comPort = "COM3";
-                updateInterval = 2000;
+                connectionMode =
+                    "Simulation";
+
+                ipAddress =
+                    "192.168.1.100";
+
+                comPort =
+                    "COM3";
+
+                updateInterval =
+                    2000;
             }
         }
 
@@ -488,6 +553,7 @@ namespace GreenhouseMonitor
         private void StartConnection()
         {
             CloseSerialPort();
+
 
             if (connectionMode == "USB")
             {
@@ -524,8 +590,10 @@ namespace GreenhouseMonitor
                     serialPort.DataReceived -=
                         SerialPort_DataReceived;
 
+
                     if (serialPort.IsOpen)
                         serialPort.Close();
+
 
                     serialPort.Dispose();
 
@@ -583,6 +651,7 @@ namespace GreenhouseMonitor
                             3000)
                 };
 
+
             UpdateUI(data);
         }
 
@@ -594,9 +663,11 @@ namespace GreenhouseMonitor
                 string url =
                     $"http://{ipAddress}/data";
 
+
                 string json =
                     await httpClient.GetStringAsync(
                         url);
+
 
                 SensorData? data =
                     JsonSerializer.Deserialize<SensorData>(
@@ -605,6 +676,7 @@ namespace GreenhouseMonitor
                         {
                             PropertyNameCaseInsensitive = true
                         });
+
 
                 if (data != null)
                 {
@@ -637,13 +709,19 @@ namespace GreenhouseMonitor
         private class SerialDataState
         {
             public float Temperature { get; set; }
+
             public float Humidity { get; set; }
+
             public int Soil { get; set; }
+
             public int Light { get; set; }
 
             public bool HasTemperature { get; set; }
+
             public bool HasHumidity { get; set; }
+
             public bool HasSoil { get; set; }
+
             public bool HasLight { get; set; }
         }
 
@@ -656,6 +734,7 @@ namespace GreenhouseMonitor
             {
                 string line =
                     serialPort?.ReadLine() ?? "";
+
 
                 Dispatcher.Invoke(() =>
                 {
@@ -671,7 +750,9 @@ namespace GreenhouseMonitor
         private void ParseSerialData(
             string line)
         {
-            line = line.Trim();
+            line =
+                line.Trim();
+
 
             if (line.StartsWith(
                 "Temperature:",
@@ -681,6 +762,7 @@ namespace GreenhouseMonitor
                     line.Substring(
                         "Temperature:".Length)
                         .Trim();
+
 
                 if (float.TryParse(
                     value,
@@ -702,6 +784,7 @@ namespace GreenhouseMonitor
                         "Humidity:".Length)
                         .Trim();
 
+
                 if (float.TryParse(
                     value,
                     out float humidity))
@@ -722,6 +805,7 @@ namespace GreenhouseMonitor
                         "Soil:".Length)
                         .Trim();
 
+
                 if (int.TryParse(
                     value,
                     out int soil))
@@ -741,6 +825,7 @@ namespace GreenhouseMonitor
                     line.Substring(
                         "Light:".Length)
                         .Trim();
+
 
                 if (int.TryParse(
                     value,
@@ -776,7 +861,9 @@ namespace GreenhouseMonitor
                             serialDataState.Light
                     };
 
+
                 UpdateUI(data);
+
 
                 serialDataState =
                     new SerialDataState();
@@ -794,6 +881,7 @@ namespace GreenhouseMonitor
             latestSensorData =
                 data;
 
+
             TemperatureValue.Text =
                 $"{data.Temperature:F1} °C";
 
@@ -806,8 +894,10 @@ namespace GreenhouseMonitor
             LightValue.Text =
                 data.Light.ToString();
 
+
             EvaluateCropConditions(
                 data);
+
 
             AddMeasurementToHistory(
                 data);
@@ -815,8 +905,168 @@ namespace GreenhouseMonitor
 
 
         // =========================================================
-        // HISTORY
+        // PERSISTENT HISTORY
         // =========================================================
+
+        private void LoadMeasurementHistory()
+        {
+            measurementHistory.Clear();
+
+
+            if (string.IsNullOrWhiteSpace(
+                    currentUsername))
+            {
+                return;
+            }
+
+
+            using AppDbContext db =
+                new AppDbContext();
+
+            List<MeasurementHistory> savedMeasurements =
+                db.MeasurementHistory
+                  .AsNoTracking()
+                  .Where(m =>
+                      m.Username ==
+                      currentUsername)
+                  .OrderByDescending(m => m.Time)
+                  .Take(MaxHistoryRecords)
+                  .ToList();
+
+
+            foreach (
+                MeasurementHistory saved
+                in savedMeasurements)
+            {
+                measurementHistory.Add(
+                    new MeasurementRecord
+                    {
+                        Time =
+                            saved.Time,
+
+                        Temperature =
+                            saved.Temperature,
+
+                        Humidity =
+                            saved.Humidity,
+
+                        Soil =
+                            saved.Soil,
+
+                        Light =
+                            saved.Light,
+
+                        Condition =
+                            saved.Condition,
+
+                        CropName =
+                            saved.CropName
+                    });
+            }
+        }
+
+
+        private void SaveMeasurementToDatabase(
+            MeasurementRecord record)
+        {
+            if (string.IsNullOrWhiteSpace(
+                    currentUsername))
+            {
+                return;
+            }
+
+
+            try
+            {
+                using AppDbContext db =
+                    new AppDbContext();
+
+
+                MeasurementHistory history =
+                    new MeasurementHistory
+                    {
+                        Username =
+                            currentUsername,
+
+                        CropName =
+                            record.CropName,
+
+                        Time =
+                            record.Time,
+
+                        Temperature =
+                            record.Temperature,
+
+                        Humidity =
+                            record.Humidity,
+
+                        Soil =
+                            record.Soil,
+
+                        Light =
+                            record.Light,
+
+                        Condition =
+                            record.Condition
+                    };
+
+
+                db.MeasurementHistory.Add(
+                    history);
+
+                db.SaveChanges();
+
+
+                // Keep the database limited to
+                // the latest 100 records for this user.
+                TrimDatabaseHistory(db);
+            }
+            catch
+            {
+                // A database failure should not stop
+                // live sensor monitoring.
+            }
+        }
+
+
+        private void TrimDatabaseHistory(
+            AppDbContext db)
+        {
+            if (string.IsNullOrWhiteSpace(
+                    currentUsername))
+            {
+                return;
+            }
+
+
+            List<int> idsToDelete =
+                db.MeasurementHistory
+                  .Where(m =>
+                      m.Username ==
+                      currentUsername)
+                  .OrderByDescending(m => m.Time)
+                  .Skip(MaxHistoryRecords)
+                  .Select(m => m.Id)
+                  .ToList();
+
+
+            if (idsToDelete.Count == 0)
+                return;
+
+
+            List<MeasurementHistory> recordsToDelete =
+                db.MeasurementHistory
+                  .Where(m =>
+                      idsToDelete.Contains(m.Id))
+                  .ToList();
+
+
+            db.MeasurementHistory.RemoveRange(
+                recordsToDelete);
+
+            db.SaveChanges();
+        }
+
 
         private void AddMeasurementToHistory(
             SensorData data)
@@ -840,12 +1090,17 @@ namespace GreenhouseMonitor
                         data.Light,
 
                     Condition =
-                        GetCurrentCondition(data)
+                        GetCurrentCondition(data),
+
+                    CropName =
+                        GetSelectedCrop()
                 };
+
 
             measurementHistory.Insert(
                 0,
                 record);
+
 
             if (measurementHistory.Count >
                 MaxHistoryRecords)
@@ -853,6 +1108,12 @@ namespace GreenhouseMonitor
                 measurementHistory.RemoveAt(
                     measurementHistory.Count - 1);
             }
+
+
+            // Persist the same reading.
+            SaveMeasurementToDatabase(
+                record);
+
 
             UpdateHistoryUI();
 
@@ -867,12 +1128,15 @@ namespace GreenhouseMonitor
                 crop =
                     GetSelectedCropRequirements();
 
+
             if (crop == null)
             {
                 return "UNKNOWN";
             }
 
+
             int problems = 0;
+
 
             if (data.Temperature <
                     crop.MinTemperature ||
@@ -882,6 +1146,7 @@ namespace GreenhouseMonitor
                 problems++;
             }
 
+
             if (data.Humidity <
                     crop.MinHumidity ||
                 data.Humidity >
@@ -889,6 +1154,7 @@ namespace GreenhouseMonitor
             {
                 problems++;
             }
+
 
             if (data.Soil <
                     crop.MinSoil ||
@@ -898,6 +1164,7 @@ namespace GreenhouseMonitor
                 problems++;
             }
 
+
             if (data.Light <
                     crop.MinLight ||
                 data.Light >
@@ -906,11 +1173,14 @@ namespace GreenhouseMonitor
                 problems++;
             }
 
+
             if (problems == 0)
                 return "GOOD";
 
+
             if (problems == 1)
                 return "NEEDS ATTENTION";
+
 
             return "UNSUITABLE";
         }
@@ -923,11 +1193,15 @@ namespace GreenhouseMonitor
         private void UpdateCharts()
         {
             temperatureValues.Clear();
+
             humidityValues.Clear();
+
             soilValues.Clear();
+
             lightValues.Clear();
 
             chartTimeLabels.Clear();
+
 
             for (
                 int i =
@@ -937,6 +1211,7 @@ namespace GreenhouseMonitor
             {
                 MeasurementRecord record =
                     measurementHistory[i];
+
 
                 temperatureValues.Add(
                     record.Temperature);
@@ -950,6 +1225,7 @@ namespace GreenhouseMonitor
                 lightValues.Add(
                     record.Light);
 
+
                 chartTimeLabels.Add(
                     record.Time.ToString(
                         "HH:mm:ss"));
@@ -962,17 +1238,20 @@ namespace GreenhouseMonitor
                     CreateTimeAxis()
                 };
 
+
             HumidityChart.XAxes =
                 new Axis[]
                 {
                     CreateTimeAxis()
                 };
 
+
             SoilChart.XAxes =
                 new Axis[]
                 {
                     CreateTimeAxis()
                 };
+
 
             LightChart.XAxes =
                 new Axis[]
@@ -1002,6 +1281,7 @@ namespace GreenhouseMonitor
         {
             MeasurementHistoryItems.Items.Clear();
 
+
             if (measurementHistory.Count == 0)
             {
                 HistoryInfoText.Text =
@@ -1009,6 +1289,7 @@ namespace GreenhouseMonitor
 
                 return;
             }
+
 
             HistoryInfoText.Text =
                 $"{measurementHistory.Count} measurement(s) recorded. " +
@@ -1030,6 +1311,7 @@ namespace GreenhouseMonitor
                                 0)
                     };
 
+
                 row.ColumnDefinitions.Add(
                     new ColumnDefinition
                     {
@@ -1037,12 +1319,6 @@ namespace GreenhouseMonitor
                             new GridLength(150)
                     });
 
-                row.ColumnDefinitions.Add(
-                    new ColumnDefinition
-                    {
-                        Width =
-                            new GridLength(120)
-                    });
 
                 row.ColumnDefinitions.Add(
                     new ColumnDefinition
@@ -1051,12 +1327,6 @@ namespace GreenhouseMonitor
                             new GridLength(120)
                     });
 
-                row.ColumnDefinitions.Add(
-                    new ColumnDefinition
-                    {
-                        Width =
-                            new GridLength(120)
-                    });
 
                 row.ColumnDefinitions.Add(
                     new ColumnDefinition
@@ -1064,6 +1334,23 @@ namespace GreenhouseMonitor
                         Width =
                             new GridLength(120)
                     });
+
+
+                row.ColumnDefinitions.Add(
+                    new ColumnDefinition
+                    {
+                        Width =
+                            new GridLength(120)
+                    });
+
+
+                row.ColumnDefinitions.Add(
+                    new ColumnDefinition
+                    {
+                        Width =
+                            new GridLength(120)
+                    });
+
 
                 row.ColumnDefinitions.Add(
                     new ColumnDefinition
@@ -1081,30 +1368,36 @@ namespace GreenhouseMonitor
                         "HH:mm:ss"),
                     0);
 
+
                 AddHistoryCell(
                     row,
                     $"{record.Temperature:F1} °C",
                     1);
+
 
                 AddHistoryCell(
                     row,
                     $"{record.Humidity:F1} %",
                     2);
 
+
                 AddHistoryCell(
                     row,
                     record.Soil.ToString(),
                     3);
+
 
                 AddHistoryCell(
                     row,
                     record.Light.ToString(),
                     4);
 
+
                 AddConditionCell(
                     row,
                     record.Condition,
                     5);
+
 
                 MeasurementHistoryItems.Items.Add(
                     row);
@@ -1149,7 +1442,8 @@ namespace GreenhouseMonitor
             TextBlock textBlock =
                 new TextBlock
                 {
-                    Text = text,
+                    Text =
+                        text,
 
                     Foreground =
                         FindResource(
@@ -1160,12 +1454,15 @@ namespace GreenhouseMonitor
                         VerticalAlignment.Center
                 };
 
+
             border.Child =
                 textBlock;
+
 
             Grid.SetColumn(
                 border,
                 column);
+
 
             row.Children.Add(
                 border);
@@ -1245,9 +1542,11 @@ namespace GreenhouseMonitor
             border.Child =
                 textBlock;
 
+
             Grid.SetColumn(
                 border,
                 column);
+
 
             row.Children.Add(
                 border);
@@ -1259,6 +1558,41 @@ namespace GreenhouseMonitor
             RoutedEventArgs e)
         {
             measurementHistory.Clear();
+
+
+            if (!string.IsNullOrWhiteSpace(
+                    currentUsername))
+            {
+                try
+                {
+                    using AppDbContext db =
+                        new AppDbContext();
+
+
+                    List<MeasurementHistory>
+                        savedRecords =
+                            db.MeasurementHistory
+                              .Where(m =>
+                                  m.Username ==
+                                  currentUsername)
+                              .ToList();
+
+
+                    if (savedRecords.Count > 0)
+                    {
+                        db.MeasurementHistory.RemoveRange(
+                            savedRecords);
+
+                        db.SaveChanges();
+                    }
+                }
+                catch
+                {
+                    // Keep the UI usable even if
+                    // database deletion fails.
+                }
+            }
+
 
             UpdateHistoryUI();
 
@@ -1276,6 +1610,7 @@ namespace GreenhouseMonitor
             CropRequirementCatalog.CropRequirement?
                 crop =
                     GetSelectedCropRequirements();
+
 
             if (crop == null)
             {
@@ -1315,6 +1650,7 @@ namespace GreenhouseMonitor
                     crop.MaxTemperature,
                     out bool temperatureGood);
 
+
             string humidityResult =
                 EvaluateRange(
                     data.Humidity,
@@ -1322,12 +1658,14 @@ namespace GreenhouseMonitor
                     crop.MaxHumidity,
                     out bool humidityGood);
 
+
             string soilResult =
                 EvaluateRange(
                     data.Soil,
                     crop.MinSoil,
                     crop.MaxSoil,
                     out bool soilGood);
+
 
             string lightResult =
                 EvaluateRange(
@@ -1449,6 +1787,7 @@ namespace GreenhouseMonitor
 
             good = true;
 
+
             return
                 $"✓ Suitable • {minimum:0.#}–{maximum:0.#}";
         }
@@ -1565,6 +1904,7 @@ namespace GreenhouseMonitor
                        ?? "Tomato";
             }
 
+
             return "Tomato";
         }
 
@@ -1610,6 +1950,7 @@ namespace GreenhouseMonitor
             if (!IsLoaded)
                 return;
 
+
             UpdateCropInformation();
         }
 
@@ -1633,11 +1974,13 @@ namespace GreenhouseMonitor
                     item.Content?.ToString()
                     ?? "Simulation";
 
+
                 ipAddress =
                     IpAddressTextBox.Text.Trim();
 
                 comPort =
                     ComPortTextBox.Text.Trim();
+
 
                 StartConnection();
             }

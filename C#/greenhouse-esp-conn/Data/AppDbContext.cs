@@ -13,6 +13,8 @@ namespace GreenhouseMonitor.Data
 
         public DbSet<GardenCrop> GardenCrops { get; set; }
 
+        public DbSet<MeasurementHistory> MeasurementHistory { get; set; }
+
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder)
         {
@@ -41,20 +43,26 @@ namespace GreenhouseMonitor.Data
 
             modelBuilder.Entity<GardenCrop>()
                 .HasIndex(c => c.Username);
+
+            modelBuilder.Entity<MeasurementHistory>()
+                .ToTable("MeasurementHistory");
+
+            modelBuilder.Entity<MeasurementHistory>()
+                .HasIndex(m => m.Username);
+
+            modelBuilder.Entity<MeasurementHistory>()
+                .HasIndex(m => m.Time);
         }
-
-
-        // =========================
-        // GARDEN TABLE INITIALIZATION
-        // =========================
 
         public static void EnsureGardenTable()
         {
-            using AppDbContext context =
-                new AppDbContext();
+            using AppDbContext context = new AppDbContext();
 
-            context.Database.ExecuteSqlRaw(
-                """
+            // =========================================================
+            // GARDEN CROPS
+            // =========================================================
+
+            context.Database.ExecuteSqlRaw("""
                 CREATE TABLE IF NOT EXISTS GardenCrops
                 (
                     Id INTEGER NOT NULL
@@ -78,10 +86,6 @@ namespace GreenhouseMonitor.Data
                     ImagePath TEXT NOT NULL
                 );
                 """);
-
-
-            // Add new requirement columns
-            // to older databases safely.
 
             EnsureColumn(
                 context,
@@ -123,14 +127,62 @@ namespace GreenhouseMonitor.Data
                 "MaxLight",
                 "INTEGER NOT NULL DEFAULT 0");
 
-
-            context.Database.ExecuteSqlRaw(
-                """
+            context.Database.ExecuteSqlRaw("""
                 CREATE INDEX IF NOT EXISTS IX_GardenCrops_Username
                 ON GardenCrops (Username);
                 """);
+
+
+            // =========================================================
+            // MEASUREMENT HISTORY
+            // =========================================================
+
+            context.Database.ExecuteSqlRaw("""
+                CREATE TABLE IF NOT EXISTS MeasurementHistory
+                (
+                    Id INTEGER NOT NULL
+                        CONSTRAINT PK_MeasurementHistory
+                        PRIMARY KEY AUTOINCREMENT,
+
+                    Username TEXT NOT NULL,
+
+                    CropName TEXT NOT NULL,
+
+                    Time TEXT NOT NULL,
+
+                    Temperature REAL NOT NULL,
+
+                    Humidity REAL NOT NULL,
+
+                    Soil INTEGER NOT NULL,
+
+                    Light INTEGER NOT NULL,
+
+                    Condition TEXT NOT NULL DEFAULT ''
+                );
+                """);
+
+            // Add Condition to an existing MeasurementHistory table
+            // created before the Condition property existed.
+            EnsureMeasurementHistoryColumn(
+                context,
+                "Condition",
+                "TEXT NOT NULL DEFAULT ''");
+
+            context.Database.ExecuteSqlRaw("""
+                CREATE INDEX IF NOT EXISTS IX_MeasurementHistory_Username
+                ON MeasurementHistory (Username);
+                """);
+
+            context.Database.ExecuteSqlRaw("""
+                CREATE INDEX IF NOT EXISTS IX_MeasurementHistory_Time
+                ON MeasurementHistory (Time);
+                """);
         }
 
+        // =============================================================
+        // GARDEN CROP COLUMN MIGRATION
+        // =============================================================
 
         private static void EnsureColumn(
             AppDbContext context,
@@ -144,9 +196,7 @@ namespace GreenhouseMonitor.Data
                 connection.State != ConnectionState.Open;
 
             if (wasClosed)
-            {
                 connection.Open();
-            }
 
             try
             {
@@ -181,16 +231,78 @@ namespace GreenhouseMonitor.Data
                 if (!exists)
                 {
                     context.Database.ExecuteSqlRaw(
-                        $"ALTER TABLE GardenCrops ADD COLUMN {columnName} {definition};");
+                        $"ALTER TABLE GardenCrops " +
+                        $"ADD COLUMN {columnName} {definition};");
                 }
             }
             finally
             {
                 if (wasClosed)
-                {
                     connection.Close();
+            }
+        }
+
+        // =============================================================
+        // MEASUREMENT HISTORY COLUMN MIGRATION
+        // =============================================================
+
+        private static void EnsureMeasurementHistoryColumn(
+            AppDbContext context,
+            string columnName,
+            string definition)
+        {
+            DbConnection connection =
+                context.Database.GetDbConnection();
+
+            bool wasClosed =
+                connection.State != ConnectionState.Open;
+
+            if (wasClosed)
+                connection.Open();
+
+            try
+            {
+                using DbCommand command =
+                    connection.CreateCommand();
+
+                command.CommandText =
+                    "PRAGMA table_info(MeasurementHistory);";
+
+                using DbDataReader reader =
+                    command.ExecuteReader();
+
+                bool exists = false;
+
+                while (reader.Read())
+                {
+                    string existingName =
+                        reader.GetString(1);
+
+                    if (string.Equals(
+                        existingName,
+                        columnName,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        exists = true;
+                        break;
+                    }
                 }
+
+                reader.Close();
+
+                if (!exists)
+                {
+                    context.Database.ExecuteSqlRaw(
+                        $"ALTER TABLE MeasurementHistory " +
+                        $"ADD COLUMN {columnName} {definition};");
+                }
+            }
+            finally
+            {
+                if (wasClosed)
+                    connection.Close();
             }
         }
     }
 }
+
